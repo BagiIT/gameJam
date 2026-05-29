@@ -6,7 +6,7 @@ public class PathManager : MonoBehaviour
 
     private Dictionary<int, Path> pathLookup;
 
-    void Awake()
+    void Start()
     {
         pathLookup = new Dictionary<int, Path>();
 
