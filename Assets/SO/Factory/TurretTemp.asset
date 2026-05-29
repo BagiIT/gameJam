@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6affca4806f9904419b49d35fcd1ddd1, type: 3}
+  m_Name: TurretTemp
+  m_EditorClassIdentifier: Assembly-CSharp::BaseDefinition_Factory
+  Id: 1
+  Name: Tirret
+  Icon: {fileID: 0}
+  Description: 
+  AvailableRecipes: []
+  BuildingPrefab: {fileID: 2160227858758417233, guid: 40b533f597ec5be43a63ef7c632b0c6f, type: 3}
+  InputPortAmount: 0
+  OutputPortAmount: 0
+  BuildingMainCategory: 0
+  BuildingSubCategory: 0

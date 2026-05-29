@@ -5,6 +5,7 @@ using UnityEngine;
 public class BaseDefinition_Factory : BaseDefinition
 {
     public List<RecipeDefinition> AvailableRecipes;
+    public GameObject BuildingPrefab;
     [Range(0, 5)] public int InputPortAmount;
     [Range(0, 5)] public int OutputPortAmount;
     public Category BuildingMainCategory;

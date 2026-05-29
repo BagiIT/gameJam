@@ -41,6 +41,12 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Machines
+    uniqueID: 646198883
+    locked: 0
+  - name: Items
+    uniqueID: 3513144115
+    locked: 0
   m_RenderingLayers:
   - Default
   m_MigratedRenderPipelines: []

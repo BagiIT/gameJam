@@ -3,11 +3,11 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-public class DatabaseDefinition : MonoBehaviour
+public class FactoryDatabase : MonoBehaviour
 {
-    public BaseDefinition[] Buildings;
+    public BaseDefinition_Factory[] Buildings;
 
-    public static DatabaseDefinition Instance { get; private set; }
+    public static FactoryDatabase Instance { get; private set; }
 
     private void Awake()
     {
@@ -38,13 +38,13 @@ public class DatabaseDefinition : MonoBehaviour
         var hasIdNotInRange = foundItems.Where(i => i.Id != -1 && i.Id >= foundItems.Count).OrderBy(i => i.Id).ToList();
         var noId = foundItems.Where(i => i.Id <= -1).ToList();
 
-        var newList = new List<BaseDefinition>();
+        var newList = new List<BaseDefinition_Factory>();
 
         var tempIndex = 0;
         int total = foundItems.Count;
         for (int i = 0; i < total; i++)
         {
-            BaseDefinition itemToAdd = hasIdInRange.Find(d => d.Id == i);
+            BaseDefinition_Factory itemToAdd = hasIdInRange.Find(d => d.Id == i);
             if (itemToAdd != null)
             {
                 newList.Add(itemToAdd);

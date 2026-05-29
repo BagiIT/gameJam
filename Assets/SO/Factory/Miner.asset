@@ -18,6 +18,7 @@ MonoBehaviour:
   Description: Miner
   AvailableRecipes:
   - {fileID: 11400000, guid: 03ca8c9bf830baa4fbeb6e9096762a71, type: 2}
+  BuildingPrefab: {fileID: 8841883796996934246, guid: 0623cc3556895b14b8ee27d7338b40ea, type: 3}
   InputPortAmount: 0
   OutputPortAmount: 1
   BuildingMainCategory: 0
