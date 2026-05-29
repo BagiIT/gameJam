@@ -12,11 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c253147e9586954b9d409086fe206c5, type: 3}
   m_Name: RawIronOre
   m_EditorClassIdentifier: Assembly-CSharp::RecipeDefinition
+  Id: 0
   Recipe_Name: Raw Iron Ore
   inputItems: []
-  outputItems:
-  - item: {fileID: 11400000, guid: b15516633576c764a93a062f89487c88, type: 2}
-    amount: 1
-  outputAmount: 60
-  itemsPerMinute: 60
-  processingTime: 3001
+  outputItem: {fileID: 11400000, guid: b15516633576c764a93a062f89487c88, type: 2}
+  outputAmount: 1
+  processingTimeinTicks: 50

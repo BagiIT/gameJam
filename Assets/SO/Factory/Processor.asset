@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6affca4806f9904419b49d35fcd1ddd1, type: 3}
+  m_Name: Processor
+  m_EditorClassIdentifier: Assembly-CSharp::BaseDefinition_Factory
+  Id: 2
+  Name: Processor
+  Icon: {fileID: 0}
+  Description: 
+  AvailableRecipes:
+  - {fileID: 11400000, guid: d5f5ed3f3a5fdea4d9d36a1282e066a5, type: 2}
+  BuildingPrefab: {fileID: 2153275415658662211, guid: 9bb4ce60a36d96f41b56a4068a3722af, type: 3}
+  InputPortAmount: 1
+  OutputPortAmount: 1
+  BuildingMainCategory: 0
+  BuildingSubCategory: 1
