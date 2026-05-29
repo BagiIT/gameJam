@@ -21,4 +21,4 @@ MonoBehaviour:
   InputPortAmount: 0
   OutputPortAmount: 0
   BuildingMainCategory: 0
-  BuildingSubCategory: 0
+  BuildingSubCategory: 1
