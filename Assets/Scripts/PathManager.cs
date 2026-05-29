@@ -20,4 +20,9 @@ public class PathManager : MonoBehaviour
     {
         return pathLookup[id];
     }
+    
+    public Transform GetSpawnPoint(int id)
+    {
+        return pathLookup[id].transform;
+    }
 }

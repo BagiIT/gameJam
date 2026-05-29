@@ -5,11 +5,11 @@ public class WaveManager : MonoBehaviour
     public PathManager pathManager;
     public GameObject enemyPrefab;
 
-    public void SpawnEnemy(int pathId, Vector3 spawnPos)
+    public void SpawnEnemy(int pathId)
     {
         Path path = pathManager.GetPath(pathId);
-
-        GameObject enemyObj = Instantiate(enemyPrefab, spawnPos, Quaternion.identity);
+        Transform spawnPoint = pathManager.GetSpawnPoint(pathId);
+        GameObject enemyObj = Instantiate(enemyPrefab, spawnPoint);
 
         EnemyController enemy = enemyObj.GetComponent<EnemyController>();
         enemy.Init(path);

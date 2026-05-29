@@ -3,7 +3,7 @@ using UnityEngine;
 public class EnemyController : MonoBehaviour
 {
     public float speed = 3f;
-
+    public Sprite sprite;
     private Path path;
     private int index = 0;
 
@@ -18,15 +18,16 @@ public class EnemyController : MonoBehaviour
         if (path == null || path.points.Count == 0)
             return;
 
-        Transform target = path.points[index];
+        Vector2 currentPos = transform.position;
+        Vector2 targetPos = path.points[index].position;
 
-        transform.position = Vector3.MoveTowards(
-            transform.position,
-            target.position,
+        transform.position = Vector2.MoveTowards(
+            currentPos,
+            targetPos,
             speed * Time.deltaTime
         );
 
-        if (Vector3.Distance(transform.position, target.position) < 0.1f)
+        if (Vector2.Distance(currentPos, targetPos) < 0.1f)
         {
             index++;
 
