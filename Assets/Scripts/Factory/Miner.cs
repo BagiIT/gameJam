@@ -58,12 +58,12 @@ public class Miner : MonoBehaviour,IHoverSelectable
 
         if (completePulse != null)
             completePulse.PlayBigPulse();
-/*
-        if (EffectsManager.Instance != null)
+        
+        if (EffectService.Instance != null)
         {
             Vector3 position = effectPoint != null ? effectPoint.position : transform.position;
-            EffectsManager.Instance.PlayProductionComplete(position);
-        }*/
+            EffectService.Instance.RequestBurst("miner_complete", position, Quaternion.identity);
+        }
     }
 
     public void SetHovered(bool value)
