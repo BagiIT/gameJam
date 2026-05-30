@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 538ad0a744bc71e4da66ae31772463de, type: 3}
+  m_Name: TestTurret
+  m_EditorClassIdentifier: Assembly-CSharp::TurretDefinition
+  Id: 0
+  Name: TestTurret
+  Icon: {fileID: 0}
+  Description: 
+  Range: 10
+  Damage: 2
+  FireCooldown: 1
+  RotateSpeed: 360
+  AmmoItem: {fileID: 11400000, guid: 712d3506417ca114298c585ce7008b1d, type: 2}
+  AmmoPerShot: 1
+  DefaultLoadedAmmo: 20
+  MaxLoadedAmmo: 20
+  AutoRefill: 1
+  RefillAmountPerCycle: 5
+  RefillCooldown: 1
+  TurretPriority: 0
+  BuildingPrefab: {fileID: 4512595381359084590, guid: a817d9fb244f96040aad6aae498a6624, type: 3}
+  CostToBuild: 0

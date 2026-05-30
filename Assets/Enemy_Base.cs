@@ -39,6 +39,12 @@ public abstract class EnemyBase : MonoBehaviour, IPoolableDeath
     {
         TickCooldown();
 
+        if (!IsTargetAlive())
+        {
+            currentTarget = null;
+            currentTargetCollider = null;
+        }
+        
         if (currentTarget == null)
         {
             FindTarget();
@@ -47,6 +53,9 @@ public abstract class EnemyBase : MonoBehaviour, IPoolableDeath
 
     protected virtual void FixedUpdate()
     {
+        if (!IsTargetAlive())
+            return;
+        
         if (currentTarget == null)
             return;
 
@@ -90,7 +99,7 @@ public abstract class EnemyBase : MonoBehaviour, IPoolableDeath
 
     protected virtual bool CanAttack()
     {
-        return attackCooldownTimer <= 0f && currentTarget != null;
+        return attackCooldownTimer <= 0f && IsTargetAlive();
     }
 
     protected virtual void ResetAttackCooldown()
@@ -110,6 +119,11 @@ public abstract class EnemyBase : MonoBehaviour, IPoolableDeath
         currentTargetCollider = target.GetComponentInChildren<Collider2D>();
         attackCooldownTimer = 0f;
 
+        if (health != null)
+        {
+            health.ResetHealth();
+        }
+        
         if (rb != null)
         {
             rb.linearVelocity = Vector2.zero;
@@ -135,6 +149,15 @@ public abstract class EnemyBase : MonoBehaviour, IPoolableDeath
     public virtual void HandleDeath()
     {
         Die();
+    }
+    
+    protected virtual bool IsTargetAlive()
+    {
+        if (currentTarget == null)
+            return false;
+
+        Health targetHealth = currentTarget.GetComponent<Health>();
+        return targetHealth != null && targetHealth.IsAlive;
     }
 }
 

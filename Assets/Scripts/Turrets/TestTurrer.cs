@@ -4,19 +4,20 @@ public class TestTurrer : TurretBase
 {
     protected override void Attack()
     {
-        if (currentTarget == null)
+        if(!isActive)
             return;
-
-        Health targetHealth = currentTarget.GetComponent<Health>();
-        if (targetHealth == null || !targetHealth.IsAlive)
+        
+        if (currentTarget == null)
             return;
 
         if (!TryConsumeLoadedAmmo())
             return;
 
-        targetHealth.TakeDamage(damage);
-
-        //currentTarget.ApplyAggro(gunPivot != null ? gunPivot : transform);
+        Health health = currentTarget.GetComponent<Health>();
+        if (health != null)
+        {
+            health.TakeDamage(damage);
+        }
 
         ResetFireCooldown();
     }

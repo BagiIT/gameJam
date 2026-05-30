@@ -4,10 +4,13 @@ using UnityEngine.InputSystem;
 
 public class Buillder : MonoBehaviour
 {
-    [Header("Factory Placement")]
+     [Header("Factory Placement")]
     [SerializeField] private BaseDefinition_Factory placment;
     [SerializeField] private LayerMask targetMask;
     [SerializeField] private LayerMask minerMask;
+
+    [Header("Turret Placement")]
+    [SerializeField] private TurretDefinition turretPlacement;
 
     [Header("Belt Placement")]
     [SerializeField] private GameObject beltPrefab;
@@ -17,7 +20,6 @@ public class Buillder : MonoBehaviour
     private GameObject hologram;
     private Camera mainCamera;
 
-
     private GameObject firstMachine;
     private GameObject secondMachine;
     private IItemOutput firstOutput;
@@ -26,11 +28,13 @@ public class Buillder : MonoBehaviour
     {
         mainCamera = Camera.main;
         PlayerUISync.OnBuildingSelected += EnterBuildingMode;
+        PlayerUISync.OnTurretSelected += EnterTurretMode;
     }
 
     private void OnDestroy()
     {
         PlayerUISync.OnBuildingSelected -= EnterBuildingMode;
+        PlayerUISync.OnTurretSelected -= EnterTurretMode;
     }
 
     private void Update()
@@ -64,7 +68,18 @@ public class Buillder : MonoBehaviour
     private void EnterBuildingMode(int buildingId)
     {
         CancelCurrentMode();
-        SpawnHologram(buildingId);
+        SpawnFactoryHologram(buildingId);
+
+        if (hologram != null)
+        {
+            MainBase.Instance.CurrentState = State.Building;
+        }
+    }
+
+    private void EnterTurretMode(int turretId)
+    {
+        CancelCurrentMode();
+        SpawnTurretHologram(turretId);
 
         if (hologram != null)
         {
@@ -75,6 +90,8 @@ public class Buillder : MonoBehaviour
     private void CancelCurrentMode()
     {
         ClearHologram();
+        placment = null;
+        turretPlacement = null;
         firstMachine = null;
         secondMachine = null;
         firstOutput = null;
@@ -96,27 +113,44 @@ public class Buillder : MonoBehaviour
             if (!TryPlace())
                 return;
 
+            GameObject selectedPrefab = GetSelectedPrefab();
+            int cost = GetSelectedCost();
+
+            if (selectedPrefab == null)
+                return;
+
             ItemDefinition buildingBlockItem = ItemDatabase.Instance.Buildings[1];
 
             int currentBlocks = MainBase.Instance.PlayerInventory.Get(buildingBlockItem);
-            if (currentBlocks < placment.CostToBuild)
+            if (currentBlocks < cost)
             {
                 Debug.Log("Not enough building blocks");
                 return;
             }
 
-            bool removed = MainBase.Instance.PlayerInventory.Remove(buildingBlockItem, placment.CostToBuild);
+            bool removed = MainBase.Instance.PlayerInventory.Remove(buildingBlockItem, cost);
             if (!removed)
             {
                 Debug.Log("Failed to remove building cost");
                 return;
             }
 
-            var building = Instantiate(placment.BuildingPrefab, hologram.transform.position, Quaternion.identity);
+            GameObject placedObject = Instantiate(selectedPrefab, hologram.transform.position, Quaternion.identity);
 
-            if (placment.BuildingSubCategory == SubCategory.Miner)
+            if (turretPlacement != null)
             {
-                Miner miner = building.GetComponent<Miner>();
+                Physics2D.SyncTransforms();
+
+                TurretBase turret = placedObject.GetComponent<TurretBase>();
+                if (turret != null)
+                {
+                    turret.Initialize(turretPlacement);
+                }
+            }
+
+            if (placment != null && placment.BuildingSubCategory == SubCategory.Miner)
+            {
+                Miner miner = placedObject.GetComponent<Miner>();
                 if (miner != null)
                 {
                     miner.SetRecipeId(0);
@@ -124,28 +158,30 @@ public class Buillder : MonoBehaviour
             }
         }
     }
-    
 
     private bool TryPlace()
     {
-        Collider2D minerHit = Physics2D.OverlapPoint(hologram.transform.position, minerMask);
-
-        if (placment.BuildingSubCategory == SubCategory.Miner)
+        if (placment != null)
         {
-            if (minerHit != null)
+            Collider2D minerHit = Physics2D.OverlapPoint(hologram.transform.position, minerMask);
+
+            if (placment.BuildingSubCategory == SubCategory.Miner)
             {
-                Debug.Log("Placing miner");
-                return true;
+                if (minerHit != null)
+                {
+                    Debug.Log("Placing miner");
+                    return true;
+                }
+
+                Debug.Log("No miner place");
+                return false;
             }
 
-            Debug.Log("No miner place");
-            return false;
-        }
-
-        if (minerHit != null)
-        {
-            Debug.Log("Hit ore patch for miner when no miner place");
-            return false;
+            if (minerHit != null)
+            {
+                Debug.Log("Hit ore patch for miner when no miner place");
+                return false;
+            }
         }
 
         return true;
@@ -163,13 +199,14 @@ public class Buillder : MonoBehaviour
         return true;
     }
 
-    private void SpawnHologram(int i)
+    private void SpawnFactoryHologram(int id)
     {
         placment = null;
+        turretPlacement = null;
 
         for (int j = 0; j < FactoryDatabase.Instance.Buildings.Length; j++)
         {
-            if (FactoryDatabase.Instance.Buildings[j].Id == i)
+            if (FactoryDatabase.Instance.Buildings[j].Id == id)
             {
                 placment = FactoryDatabase.Instance.Buildings[j] as BaseDefinition_Factory;
                 break;
@@ -182,6 +219,48 @@ public class Buillder : MonoBehaviour
         }
     }
 
+    private void SpawnTurretHologram(int id)
+    {
+        placment = null;
+        turretPlacement = null;
+
+        for (int j = 0; j < TurretDatabase.Instance.Turrets.Length; j++)
+        {
+            if (TurretDatabase.Instance.Turrets[j].Id == id)
+            {
+                turretPlacement = TurretDatabase.Instance.Turrets[j];
+                break;
+            }
+        }
+
+        if (turretPlacement != null)
+        {
+            hologram = Instantiate(turretPlacement.BuildingPrefab, Vector3.zero, Quaternion.identity);
+        }
+    }
+
+    private GameObject GetSelectedPrefab()
+    {
+        if (placment != null)
+            return placment.BuildingPrefab;
+
+        if (turretPlacement != null)
+            return turretPlacement.BuildingPrefab;
+
+        return null;
+    }
+
+    private int GetSelectedCost()
+    {
+        if (placment != null)
+            return placment.CostToBuild;
+
+        if (turretPlacement != null)
+            return turretPlacement.CostToBuild;
+
+        return 0;
+    }
+
     private bool RaycastOnLayer(Vector2 origin, LayerMask mask, out RaycastHit2D hit)
     {
         Ray ray = mainCamera.ScreenPointToRay(origin);
@@ -191,18 +270,16 @@ public class Buillder : MonoBehaviour
 
     private void ClearHologram()
     {
-        placment = null;
-
         if (hologram != null)
         {
             Destroy(hologram);
             hologram = null;
         }
     }
-    
+
     private bool HasEnoughBuildingBlocks()
     {
         int current = MainBase.Instance.PlayerInventory.Get(ItemDatabase.Instance.Buildings[1]);
-        return current >= placment.CostToBuild;
+        return current >= GetSelectedCost();
     }
 }

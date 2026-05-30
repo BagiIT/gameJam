@@ -13,6 +13,7 @@ public class PlayerUISync : MonoBehaviour
     [SerializeField] private ItemDefinition ammoItem;
 
     public static Action<int> OnBuildingSelected;
+    public static Action<int> OnTurretSelected;
     public static Action<ItemDefinition, int> OnProductionRequested;
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -51,6 +52,10 @@ public class PlayerUISync : MonoBehaviour
     {
         OnBuildingSelected?.Invoke(definitionFactory.Id);
         
+    }
+    public void SelectTurret(TurretDefinition item)
+    {
+        OnTurretSelected?.Invoke(item.Id);
     }
     
     public void RequestProduction(ItemDefinition item, int amount)

@@ -4,19 +4,29 @@ using UnityEngine;
 public class Health : MonoBehaviour, IDamageable
 {
     [SerializeField] private int maxHealth = 10;
-    [SerializeField] private int currentHealth;
 
-    public bool IsAlive => currentHealth > 0;
-    public int CurrentHealth => currentHealth;
-    public int MaxHealth => maxHealth;
+    public int CurrentHealth { get; private set; }
+    public bool IsAlive => CurrentHealth > 0;
+
 
     public event Action<int, int> OnHealthChanged;
     public event Action OnDied;
 
     private void Awake()
     {
-        currentHealth = maxHealth;
+        ResetHealth();
     }
+    public void ResetHealth()
+    {
+        CurrentHealth = maxHealth;
+    }
+
+    public void SetMaxAndReset(int newMaxHealth)
+    {
+        maxHealth = newMaxHealth;
+        CurrentHealth = maxHealth;
+    }
+
 
     public void TakeDamage(int amount)
     {
@@ -26,14 +36,14 @@ public class Health : MonoBehaviour, IDamageable
         if (amount <= 0)
             return;
 
-        currentHealth -= amount;
+        CurrentHealth -= amount;
 
-        if (currentHealth < 0)
-            currentHealth = 0;
+        if (CurrentHealth < 0)
+            CurrentHealth = 0;
 
-        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+        OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
 
-        if (currentHealth == 0)
+        if (CurrentHealth == 0)
         {
             Die();
         }
@@ -47,18 +57,22 @@ public class Health : MonoBehaviour, IDamageable
         if (amount <= 0)
             return;
 
-        currentHealth += amount;
+        CurrentHealth += amount;
 
-        if (currentHealth > maxHealth)
-            currentHealth = maxHealth;
+        if (CurrentHealth > maxHealth)
+            CurrentHealth = maxHealth;
 
-        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+        OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
     }
 
     private void Die()
     {
         OnDied?.Invoke();
-
+        if (GetComponent<MainBase>())
+        {
+            gameObject.transform.GetChild(0).gameObject.SetActive(false);
+            return;
+        }
         IPoolableDeath poolableDeath = GetComponent<IPoolableDeath>();
         if (poolableDeath != null)
         {
