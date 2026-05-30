@@ -1,3 +1,5 @@
+using UnityEngine;
+
 public interface IDamageable
 {
     bool IsAlive { get; }
@@ -7,4 +9,11 @@ public interface IDamageable
 public interface IPoolableDeath
 {
     void HandleDeath();
+}
+
+public interface IAggroTarget
+{
+    Transform GetAggroTargetTransform();
+    bool IsAggroTargetAlive();
+    bool CanBeAggroTargeted();
 }

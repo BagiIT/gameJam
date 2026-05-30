@@ -4,7 +4,9 @@ using UnityEngine;
 public enum State
 {
     None,
-    Building
+    Building,
+    Deconstructing,
+    GameOver
 }
 public class MainBase : MonoBehaviour
 {
@@ -24,7 +26,13 @@ public class MainBase : MonoBehaviour
     }
     
     
-
+    public void SetGameOver()
+    {
+        CurrentState = State.GameOver;
+        // optionally also stop time:
+        // Time.timeScale = 0f;
+    }
+    
     public void AddOreInventory(int amount)
     {
         PlayerInventory.Add(ItemDatabase.Instance.Buildings[0], amount);

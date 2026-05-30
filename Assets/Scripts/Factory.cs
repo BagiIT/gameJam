@@ -3,10 +3,14 @@ using UnityEngine;
 public class Factory : MonoBehaviour
 {
     [SerializeField] private RecipeDefinition recipe;
+    public int BuildingId;
     
     [SerializeField] private int queuedAmount = 0;
     [SerializeField] private int progressTicks = 0;
     [SerializeField] private bool isProcessing = false;
+    
+    [Header("Visuals")]
+    [SerializeField] private TickSquashStretch2D completePulse;
 
     private void OnEnable()
     {
@@ -61,7 +65,6 @@ public class Factory : MonoBehaviour
                 return;
 
             bool removed = MainBase.Instance.PlayerInventory.Remove(recipe.inputItem, recipe.inputAmount);
-
             if (!removed)
                 return;
 
@@ -71,13 +74,27 @@ public class Factory : MonoBehaviour
 
         progressTicks++;
 
-        if (progressTicks >= recipe.processingTimeinTicks)
+        if (progressTicks < recipe.processingTimeinTicks)
         {
-            MainBase.Instance.PlayerInventory.Add(recipe.outputItem, recipe.outputAmount);
+            if (completePulse != null)
+                completePulse.PlaySmallPulse();
 
-            queuedAmount--;
-            isProcessing = false;
-            progressTicks = 0;
+            return;
         }
+
+        MainBase.Instance.PlayerInventory.Add(recipe.outputItem, recipe.outputAmount);
+
+        if (completePulse != null)
+            completePulse.PlayBigPulse();
+/*
+        if (EffectsManager.Instance != null)
+        {
+            Vector3 position = effectPoint != null ? effectPoint.position : transform.position;
+            EffectsManager.Instance.PlayProductionComplete(position);
+        }*/
+
+        queuedAmount--;
+        isProcessing = false;
+        progressTicks = 0;
     }
 }

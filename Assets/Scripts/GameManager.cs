@@ -23,6 +23,9 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
+        if (MainBase.Instance != null && MainBase.Instance.CurrentState == State.GameOver)
+            return;
+        
         tickTimer += Time.deltaTime;
 
         while (tickTimer >= TICK_TIMER_MAX)

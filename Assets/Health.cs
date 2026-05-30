@@ -71,6 +71,7 @@ public class Health : MonoBehaviour, IDamageable
         if (GetComponent<MainBase>())
         {
             gameObject.transform.GetChild(0).gameObject.SetActive(false);
+            MainBase.Instance.SetGameOver();
             return;
         }
         IPoolableDeath poolableDeath = GetComponent<IPoolableDeath>();

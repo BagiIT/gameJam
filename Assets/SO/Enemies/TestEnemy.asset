@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7df8f9b22e4829542811f6560319e4b1, type: 3}
+  m_Name: TestEnemy
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  Id: 0
+  EnemyName: Test
+  Prefab: {fileID: 166417112789582985, guid: 8cf98e679a790a54fa8598a427619535, type: 3}
+  MaxHealth: 10
+  MoveSpeed: 2
+  AttackDamage: 1
+  AttackRange: 2
+  AttackCooldown: 1
+  AttackType: 0
+  TargetPriority: 0
+  WaypointReachDistance: 1
+  DifficultyValue: 1
+  UnlockAtWave: 1
+  UnlockAtDifficulty: 0
+  SpawnWeight: 100
+  MaxPerWave: -1

@@ -1061,6 +1061,114 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 10
+--- !u!1 &360256167
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 360256168}
+  - component: {fileID: 360256169}
+  m_Layer: 0
+  m_Name: WaveManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &360256168
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 360256167}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1675274090}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &360256169
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 360256167}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed5d8a3b7c5f47dbaa832d3045e4914b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaveManager
+  allEnemyDefinitions:
+  - {fileID: 11400000, guid: 618bfc0f88598b4479951174a9c8c84c, type: 2}
+  - {fileID: 11400000, guid: 68126ae798773e2409fd573a93310176, type: 2}
+  - {fileID: 11400000, guid: 8f55af2bdbcec704592a327a87e22658, type: 2}
+  spawners:
+  - {fileID: 1914665876}
+  timeBetweenWaves: 8
+  spawnInterval: 0.5
+  autoStart: 1
+  waitForAllEnemiesDeadBeforeNextWave: 1
+  startingEnemyAmount: 6
+  startingWaveDifficulty: 6
+  enemyCountCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 20
+      value: 3
+      inSlope: 0.10526316
+      outSlope: 0.10526316
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  difficultyCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0.2631579
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 20
+      value: 6
+      inSlope: 0.2631579
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  currentWave: 0
+  currentWaveDifficulty: 0
+  currentWaveEnemyTarget: 0
+  waveRunning: 0
 --- !u!1 &417774281
 GameObject:
   m_ObjectHideFlags: 0
@@ -3012,12 +3120,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9610df9aeb4c4aacbed2c8943e2589e2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyManager
-  enemyPrefab: {fileID: 8638966885675789861, guid: 8cf98e679a790a54fa8598a427619535, type: 3}
   defaultCapacity: 50
   maxSize: 100
   activeParent: {fileID: 1611349266}
   pooledParent: {fileID: 1613725957}
-  mainTarget: {fileID: 0}
+  mainTarget: {fileID: 339569512}
 --- !u!1 &1384088797
 GameObject:
   m_ObjectHideFlags: 0
@@ -3214,6 +3321,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   turretPlacement: {fileID: 0}
+  deconstructMask:
+    serializedVersion: 2
+    m_Bits: 128
+  refundPercent: 0.5
   beltPrefab: {fileID: 6000554048298950914, guid: b499fbb0617ef7e48aa27552453e5b1e, type: 3}
   machineMask:
     serializedVersion: 2
@@ -3685,6 +3796,7 @@ Transform:
   - {fileID: 1422326086}
   - {fileID: 471827346}
   - {fileID: 1356920817}
+  - {fileID: 360256168}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1692725753
@@ -4371,9 +4483,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de25cae045f7448ea665242583525846, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
-  spawnAmount: 10
-  spawnInterval: 1
-  autoStart: 1
   pathId: 0
   spawnRadius: 0
 --- !u!212 &1914665877

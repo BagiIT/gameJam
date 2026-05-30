@@ -1,10 +1,10 @@
 ﻿using System;
 using UnityEngine;
 
-public abstract class TurretBase : MonoBehaviour, IHoverSelectable
+public abstract class TurretBase : MonoBehaviour, IHoverSelectable, IAggroTarget
 {
    [Header("Definition")]
-    [SerializeField] protected TurretDefinition definition;
+    [SerializeField] public TurretDefinition definition;
 
     [Header("State")]
     [SerializeField] protected bool isActive = false;
@@ -347,6 +347,33 @@ public abstract class TurretBase : MonoBehaviour, IHoverSelectable
             return;
 
         currentTarget = FindTarget();
+    }
+
+    public virtual Transform GetAggroTargetTransform()
+    {
+        return transform;
+    }
+
+    public virtual bool IsAggroTargetAlive()
+    {
+        if (!gameObject.activeInHierarchy)
+            return false;
+
+        Health health = GetComponentInParent<Health>();
+        if (health == null)
+            health = GetComponentInChildren<Health>();
+
+        return health == null || health.IsAlive;
+    }
+
+    public virtual bool CanBeAggroTargeted()
+    {
+        return gameObject.activeInHierarchy && isActive;
+    }
+
+    public virtual bool IsBuildingActive()
+    {
+        return isActive;
     }
 }
 

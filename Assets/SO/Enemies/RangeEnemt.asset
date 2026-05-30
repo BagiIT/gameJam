@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7df8f9b22e4829542811f6560319e4b1, type: 3}
+  m_Name: RangeEnemt
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDefinition
+  Id: 1
+  EnemyName: Range Enemy
+  Prefab: {fileID: 166417112789582985, guid: 8f9dd0711e73b914fa081df3e26a4d70, type: 3}
+  MaxHealth: 10
+  MoveSpeed: 1
+  AttackDamage: 2
+  AttackRange: 8
+  AttackCooldown: 1
+  AttackType: 1
+  TargetPriority: 1
+  WaypointReachDistance: 1
+  DifficultyValue: 1
+  UnlockAtWave: 1
+  UnlockAtDifficulty: 0
+  SpawnWeight: 100
+  MaxPerWave: -1

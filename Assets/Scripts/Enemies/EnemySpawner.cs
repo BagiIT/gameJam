@@ -3,92 +3,48 @@ using UnityEngine;
 
 public class EnemySpawner : MonoBehaviour
 {
-    [Header("Spawn Settings")]
-    [SerializeField] private int spawnAmount = 10;
-    [SerializeField] private float spawnInterval = 1f;
-    [SerializeField] private bool autoStart = true;
+    [Header("Target")]
+    [SerializeField] private int pathId;
 
-    [Header("Target")] [SerializeField] private int pathId;
     [Header("Spawn Area")]
     [SerializeField] private float spawnRadius = 0f;
 
-    private Coroutine spawnRoutine;
-    private bool isSpawning;
-
-    private void Start()
+    public EnemyBase SpawnOne(EnemyDefinition definition)
     {
-        if (autoStart)
+        if (definition == null)
         {
-            StartSpawning();
-        }
-    }
-
-    public void StartSpawning()
-    {
-        if (isSpawning)
-            return;
-
-        spawnRoutine = StartCoroutine(SpawnRoutine());
-    }
-
-    public void StopSpawning()
-    {
-        if (!isSpawning)
-            return;
-
-        StopCoroutine(spawnRoutine);
-        spawnRoutine = null;
-        isSpawning = false;
-    }
-
-    private IEnumerator SpawnRoutine()
-    {
-        isSpawning = true;
-
-        for (int i = 0; i < spawnAmount; i++)
-        {
-            SpawnOne();
-
-            if (spawnInterval > 0f)
-                yield return new WaitForSeconds(spawnInterval);
-            else
-                yield return null;
+            Debug.LogWarning("EnemySpawner: EnemyDefinition is null.");
+            return null;
         }
 
-        spawnRoutine = null;
-        isSpawning = false;
-    }
-
-    private void SpawnOne()
-    {
         if (EnemyManager.Instance == null)
         {
             Debug.LogWarning("EnemySpawner: EnemyManager.Instance is null.");
-            return;
+            return null;
         }
 
         if (PathService.instance == null)
         {
             Debug.LogWarning("EnemySpawner: PathService.instance is null.");
-            return;
+            return null;
         }
 
         if (PathService.instance.paths == null || PathService.instance.paths.Length == 0)
         {
             Debug.LogWarning("EnemySpawner: No paths configured in PathService.");
-            return;
+            return null;
         }
 
         if (pathId < 0 || pathId >= PathService.instance.paths.Length)
         {
             Debug.LogWarning($"EnemySpawner: pathId {pathId} is out of range.");
-            return;
+            return null;
         }
 
         if (PathService.instance.paths[pathId] == null)
         {
             Debug.LogWarning($"EnemySpawner: Path at index {pathId} is null.");
-            return;
+            return null;
         }
 
         Vector3 spawnPosition = transform.position;
@@ -99,7 +55,7 @@ public class EnemySpawner : MonoBehaviour
             spawnPosition += new Vector3(offset.x, offset.y, 0f);
         }
 
-        EnemyManager.Instance.SpawnEnemy(spawnPosition, pathId);
+        return EnemyManager.Instance.SpawnEnemy(definition, spawnPosition, pathId);
     }
 
     public void SetPathId(int newPathId)
@@ -112,9 +68,9 @@ public class EnemySpawner : MonoBehaviour
         return pathId;
     }
 
-    public bool IsSpawning()
+    public float GetSpawnRadius()
     {
-        return isSpawning;
+        return spawnRadius;
     }
 
     private void OnDrawGizmosSelected()

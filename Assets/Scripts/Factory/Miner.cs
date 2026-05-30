@@ -4,12 +4,16 @@ using UnityEngine;
 
 public class Miner : MonoBehaviour,IHoverSelectable
 {
-    [SerializeField] private BaseDefinition_Factory definition;
+    [SerializeField] public BaseDefinition_Factory definition;
 
     private RecipeDefinition recipe = null;
 
     [SerializeField] private int tickCounter = 0;
     [SerializeField] private int itemAmount = 0;
+    
+    [Header("Visuals")]
+    [SerializeField] private TickSquashStretch2D completePulse;
+    [SerializeField] private Transform effectPoint;
 
     private void OnDisable()
     {
@@ -25,6 +29,7 @@ public class Miner : MonoBehaviour,IHoverSelectable
             if (RecipeDatabase.Instance.Buildings[i].Id == id)
             {
                 recipe = RecipeDatabase.Instance.Buildings[i];
+                tickCounter = 0;
                 GameManager.OnTick += Tick;
                 return;
             }
@@ -41,12 +46,24 @@ public class Miner : MonoBehaviour,IHoverSelectable
         if (tickCounter < recipe.processingTimeinTicks)
         {
             tickCounter++;
+
+            if (completePulse != null)
+                completePulse.PlaySmallPulse();
+
+            return;
         }
-        else
+
+        tickCounter = 0;
+        MainBase.Instance.AddOreInventory(recipe.outputAmount);
+
+        if (completePulse != null)
+            completePulse.PlayBigPulse();
+/*
+        if (EffectsManager.Instance != null)
         {
-            tickCounter = 0;
-            MainBase.Instance.AddOreInventory(recipe.outputAmount);
-        }
+            Vector3 position = effectPoint != null ? effectPoint.position : transform.position;
+            EffectsManager.Instance.PlayProductionComplete(position);
+        }*/
     }
 
     public void SetHovered(bool value)

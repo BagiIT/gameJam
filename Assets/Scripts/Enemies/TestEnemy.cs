@@ -16,6 +16,7 @@ public class TestEnemy : EnemyBase
     {
         GameManager.OnTick2 -= HandleRetargetTick;
     }
+
     private void HandleRetargetTick(int tick)
     {
         if (!gameObject.activeInHierarchy)
@@ -29,7 +30,7 @@ public class TestEnemy : EnemyBase
 
         FindTarget();
     }
-    
+
     protected override void FindTarget()
     {
         if (HasSideTarget())
@@ -49,13 +50,22 @@ public class TestEnemy : EnemyBase
             if (hits[i] == null)
                 continue;
 
+            IAggroTarget aggroTarget = hits[i].GetComponentInParent<IAggroTarget>();
+            if (aggroTarget != null)
+            {
+                continue;
+            }
+
             IDamageable damageable = hits[i].GetComponentInParent<IDamageable>();
+            if (damageable == null)
+                damageable = hits[i].GetComponentInChildren<IDamageable>();
+
             if (damageable == null || !damageable.IsAlive)
                 continue;
 
             Transform candidate = hits[i].transform;
-
             float distance = Vector2.Distance(rb.position, candidate.position);
+
             if (distance < closestDistance)
             {
                 closestDistance = distance;
@@ -89,13 +99,13 @@ public class TestEnemy : EnemyBase
             destination = currentTarget.position;
         }
 
-        Vector2 newPosition = Vector2.MoveTowards(
+        Vector2 nextPosition = Vector2.MoveTowards(
             rb.position,
             destination,
-            moveSpeed * Time.fixedDeltaTime
+            MoveSpeed * Time.fixedDeltaTime
         );
 
-        rb.MovePosition(newPosition);
+        rb.MovePosition(nextPosition);
     }
 
     protected override void Attack()
@@ -104,14 +114,20 @@ public class TestEnemy : EnemyBase
             return;
 
         float distance = GetDistanceToTarget();
-        if (distance > attackRange)
+        if (distance > AttackRange)
             return;
 
         IDamageable damageable = currentTarget.GetComponentInParent<IDamageable>();
-        if (damageable == null || !damageable.IsAlive)
-            return;
+        if (damageable == null)
+            damageable = currentTarget.GetComponentInChildren<IDamageable>();
 
-        damageable.TakeDamage(attackDamage);
+        if (damageable == null || !damageable.IsAlive)
+        {
+            ClearSideTarget();
+            return;
+        }
+
+        damageable.TakeDamage(AttackDamage);
         ResetAttackCooldown();
     }
 

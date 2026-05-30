@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5949520214939741702}
   - component: {fileID: 3584854975285406595}
   - component: {fileID: 6379323102651044838}
+  - component: {fileID: 7612795621835776902}
   m_Layer: 7
   m_Name: Factory_Block
   m_TagString: Untagged
@@ -51,6 +52,7 @@ MonoBehaviour:
   queuedAmount: 0
   progressTicks: 0
   isProcessing: 0
+  completePulse: {fileID: 7612795621835776902}
 --- !u!114 &3584854975285406595
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -78,7 +80,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 10
-  currentHealth: 0
+--- !u!114 &7612795621835776902
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2153275415658662211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09cda358370e0fa4b844dc6f6a4c98e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TickSquashStretch2D
+  visual: {fileID: 6308562543530779855}
+  stretchScale: {x: 0.85, y: 1.2}
+  reboundScale: {x: 1.08, y: 0.94}
+  stretchTime: 0.05
+  reboundTime: 0.04
+  recoverTime: 0.08
+  wigglePosition: 0
+  positionOffset: {x: 0, y: 0.03}
 --- !u!1 &7251380350145476932
 GameObject:
   m_ObjectHideFlags: 0

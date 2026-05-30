@@ -4,98 +4,150 @@ using UnityEngine.Pool;
 
 public class EnemyManager : MonoBehaviour
 {
-   public static EnemyManager Instance;
+    public static EnemyManager Instance;
 
-    [SerializeField] private EnemyBase enemyPrefab;
-    [SerializeField] private int defaultCapacity = 50;
-    [SerializeField] private int maxSize = 100;
-    
+    [SerializeField] private int defaultCapacity = 20;
+    [SerializeField] private int maxSize = 200;
+
     [SerializeField] private Transform activeParent;
     [SerializeField] private Transform pooledParent;
-    
     [SerializeField] private Transform mainTarget;
-    
-    private IObjectPool<EnemyBase> pool;
+
+    private readonly Dictionary<EnemyDefinition, IObjectPool<EnemyBase>> pools = new();
+    private readonly Dictionary<EnemyBase, EnemyDefinition> instanceToDefinition = new();
     private readonly List<EnemyBase> activeEnemies = new();
 
     private void Awake()
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(this);
+            Destroy(gameObject);
             return;
         }
 
         Instance = this;
+    }
 
-        pool = new ObjectPool<EnemyBase>(
-            CreateEnemy,
-            OnTakeFromPool,
-            OnReturnedToPool,
-            OnDestroyPoolObject,
+    private IObjectPool<EnemyBase> GetOrCreatePool(EnemyDefinition definition)
+    {
+        if (definition == null || definition.Prefab == null)
+        {
+            Debug.LogError("EnemyManager: Missing EnemyDefinition or Prefab.");
+            return null;
+        }
+
+        if (pools.TryGetValue(definition, out var existingPool))
+            return existingPool;
+
+        IObjectPool<EnemyBase> newPool = null;
+
+        newPool = new ObjectPool<EnemyBase>(
+            () =>
+            {
+                Transform parent = pooledParent != null ? pooledParent : transform;
+                GameObject go = Instantiate(definition.Prefab, parent);
+                EnemyBase enemy = go.GetComponent<EnemyBase>();
+
+                if (enemy == null)
+                {
+                    Debug.LogError($"EnemyManager: Prefab {definition.Prefab.name} has no EnemyBase component.");
+                    Destroy(go);
+                    return null;
+                }
+
+                enemy.SetDefinition(definition);
+                enemy.SetPool(newPool);
+                enemy.gameObject.SetActive(false);
+
+                instanceToDefinition[enemy] = definition;
+                return enemy;
+            },
+            enemy =>
+            {
+                if (enemy == null)
+                    return;
+
+                enemy.transform.SetParent(activeParent != null ? activeParent : transform);
+                activeEnemies.Add(enemy);
+                enemy.gameObject.SetActive(true);
+            },
+            enemy =>
+            {
+                if (enemy == null)
+                    return;
+
+                activeEnemies.Remove(enemy);
+                enemy.gameObject.SetActive(false);
+                enemy.transform.SetParent(pooledParent != null ? pooledParent : transform);
+            },
+            enemy =>
+            {
+                if (enemy == null)
+                    return;
+
+                activeEnemies.Remove(enemy);
+                instanceToDefinition.Remove(enemy);
+                Destroy(enemy.gameObject);
+            },
             true,
             defaultCapacity,
             maxSize
         );
+
+        pools.Add(definition, newPool);
+        return newPool;
     }
 
-    private EnemyBase CreateEnemy()
+    public EnemyBase SpawnEnemy(EnemyDefinition definition, Vector3 position, int pathId)
     {
-        Transform parent = pooledParent != null ? pooledParent : transform;
+        var pool = GetOrCreatePool(definition);
+        if (pool == null)
+            return null;
 
-        EnemyBase enemy = Instantiate(enemyPrefab, parent);
-        enemy.SetPool(pool);
-        enemy.gameObject.SetActive(false);
-
-        return enemy;
-    }
-
-    private void OnTakeFromPool(EnemyBase enemy)
-    {
-        enemy.transform.SetParent(activeParent);
-        activeEnemies.Add(enemy);
-    }
-
-    private void OnReturnedToPool(EnemyBase enemy)
-    {
-        activeEnemies.Remove(enemy);
-        enemy.gameObject.SetActive(false);
-        enemy.transform.SetParent(pooledParent);
-    }
-
-    private void OnDestroyPoolObject(EnemyBase enemy)
-    {
-        if (enemy == null)
-            return;
-        Destroy(enemy.gameObject);
-    }
-
-    public EnemyBase SpawnEnemy(Vector3 position, int pathId)
-    {
         EnemyBase enemy = pool.Get();
+        if (enemy == null)
+            return null;
 
         enemy.transform.position = position;
         enemy.transform.rotation = Quaternion.identity;
-        
-        enemy.gameObject.SetActive(true);
-        enemy.Initialize(mainTarget, pathId);
+        enemy.Initialize(definition, mainTarget, pathId);
 
         return enemy;
     }
 
     public void ReleaseEnemy(EnemyBase enemy)
     {
+        if (enemy == null)
+            return;
+
+        if (!instanceToDefinition.TryGetValue(enemy, out var definition))
+        {
+            enemy.gameObject.SetActive(false);
+            return;
+        }
+
+        if (!pools.TryGetValue(definition, out var pool))
+        {
+            enemy.gameObject.SetActive(false);
+            return;
+        }
+
         pool.Release(enemy);
     }
 
-    public void FillPool(int amount)
+    public void Prewarm(EnemyDefinition definition, int amount)
     {
+        var pool = GetOrCreatePool(definition);
+        if (pool == null)
+            return;
+
         List<EnemyBase> temp = new();
 
         for (int i = 0; i < amount; i++)
         {
             EnemyBase enemy = pool.Get();
-            temp.Add(enemy);
+            if (enemy != null)
+                temp.Add(enemy);
         }
 
         for (int i = 0; i < temp.Count; i++)
@@ -104,9 +156,22 @@ public class EnemyManager : MonoBehaviour
         }
     }
 
-    public List<EnemyBase> GetActiveEnemies()
+    public IReadOnlyList<EnemyBase> GetActiveEnemies()
     {
         return activeEnemies;
+    }
+
+    public int GetAliveEnemyCount()
+    {
+        int count = 0;
+
+        for (int i = 0; i < activeEnemies.Count; i++)
+        {
+            if (activeEnemies[i] != null && activeEnemies[i].gameObject.activeInHierarchy)
+                count++;
+        }
+
+        return count;
     }
 
     public Transform GetMainTarget()

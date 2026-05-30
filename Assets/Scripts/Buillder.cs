@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 public class Buillder : MonoBehaviour
 {
-     [Header("Factory Placement")]
+    [Header("Factory Placement")]
     [SerializeField] private BaseDefinition_Factory placment;
     [SerializeField] private LayerMask targetMask;
     [SerializeField] private LayerMask minerMask;
@@ -12,10 +12,16 @@ public class Buillder : MonoBehaviour
     [Header("Turret Placement")]
     [SerializeField] private TurretDefinition turretPlacement;
 
+    [Header("Deconstruct")]
+    [SerializeField] private LayerMask deconstructMask;
+    [SerializeField] private float refundPercent = 0.5f;
+
     [Header("Belt Placement")]
     [SerializeField] private GameObject beltPrefab;
     [SerializeField] private LayerMask machineMask;
     [SerializeField] private float beltWidth = 0.5f;
+    
+    
 
     private GameObject hologram;
     private Camera mainCamera;
@@ -45,6 +51,10 @@ public class Buillder : MonoBehaviour
         {
             HandleBuildingMode();
         }
+        else if (MainBase.Instance.CurrentState == State.Deconstructing)
+        {
+            HandleDeconstructMode();
+        }
     }
 
     private void HandleHotkeys()
@@ -57,6 +67,11 @@ public class Buillder : MonoBehaviour
         if (Keyboard.current.digit2Key.wasPressedThisFrame)
         {
             EnterBuildingMode(2);
+        }
+
+        if (Keyboard.current.xKey.wasPressedThisFrame)
+        {
+            EnterDeconstructMode();
         }
 
         if (Mouse.current.rightButton.wasPressedThisFrame)
@@ -85,6 +100,12 @@ public class Buillder : MonoBehaviour
         {
             MainBase.Instance.CurrentState = State.Building;
         }
+    }
+
+    private void EnterDeconstructMode()
+    {
+        CancelCurrentMode();
+        MainBase.Instance.CurrentState = State.Deconstructing;
     }
 
     private void CancelCurrentMode()
@@ -157,6 +178,36 @@ public class Buillder : MonoBehaviour
                 }
             }
         }
+    }
+
+    private void HandleDeconstructMode()
+    {
+        if (!Mouse.current.leftButton.wasPressedThisFrame)
+            return;
+
+        if (!TryGetDeconstructTarget(out Collider2D hit))
+            return;
+
+        GameObject target = hit.transform.root.gameObject;
+
+        int refund = GetRefundAmount(target);
+        if (refund > 0)
+        {
+            MainBase.Instance.AddBuildingBlocksInventory(refund);
+        }
+
+        Destroy(target);
+    }
+
+    private bool TryGetDeconstructTarget(out Collider2D hit)
+    {
+        hit = null;
+
+        if (!RaycastOnLayer(Mouse.current.position.ReadValue(), deconstructMask, out RaycastHit2D rayHit))
+            return false;
+
+        hit = rayHit.collider;
+        return hit != null;
     }
 
     private bool TryPlace()
@@ -281,5 +332,28 @@ public class Buillder : MonoBehaviour
     {
         int current = MainBase.Instance.PlayerInventory.Get(ItemDatabase.Instance.Buildings[1]);
         return current >= GetSelectedCost();
+    }
+    
+    private int GetRefundAmount(GameObject target)
+    {
+        Miner miner = target.GetComponent<Miner>();
+        if (miner != null && miner.definition != null)
+        {
+            return Mathf.FloorToInt(miner.definition.CostToBuild * refundPercent);
+        }
+
+        Factory factory = target.GetComponent<Factory>();
+        if (factory != null && FactoryDatabase.Instance.Buildings[factory.BuildingId] != null)
+        {
+            return Mathf.FloorToInt(FactoryDatabase.Instance.Buildings[factory.BuildingId].CostToBuild * refundPercent);
+        }
+
+        TurretBase turret = target.GetComponent<TurretBase>();
+        if (turret != null && turret.definition != null)
+        {
+            return Mathf.FloorToInt(turret.definition.CostToBuild * refundPercent);
+        }
+
+        return 0;
     }
 }

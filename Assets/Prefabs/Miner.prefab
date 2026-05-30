@@ -149,6 +149,7 @@ GameObject:
   - component: {fileID: 5178081736282231275}
   - component: {fileID: 2170073629547954760}
   - component: {fileID: -8443398188389406579}
+  - component: {fileID: 6391546745671682053}
   m_Layer: 7
   m_Name: Miner
   m_TagString: Untagged
@@ -187,6 +188,8 @@ MonoBehaviour:
   definition: {fileID: 11400000, guid: 3177e8c7f631d774e971a59df5d6509b, type: 2}
   tickCounter: 0
   itemAmount: 0
+  completePulse: {fileID: 6391546745671682053}
+  effectPoint: {fileID: 0}
 --- !u!114 &-8443398188389406579
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -200,4 +203,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 10
-  currentHealth: 0
+--- !u!114 &6391546745671682053
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8841883796996934246}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09cda358370e0fa4b844dc6f6a4c98e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TickSquashStretch2D
+  visual: {fileID: 2579257107493798967}
+  stretchScale: {x: 0.85, y: 1.2}
+  reboundScale: {x: 1.08, y: 0.94}
+  stretchTime: 0.05
+  reboundTime: 0.04
+  recoverTime: 0.08
+  wigglePosition: 0
+  positionOffset: {x: 0, y: 0.03}

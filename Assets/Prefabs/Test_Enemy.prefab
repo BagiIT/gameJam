@@ -48,17 +48,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f9b84bee39d14b6a81644c3f52e7c800, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TestEnemy
-  moveSpeed: 2
-  attackDamage: 1
-  attackRange: 0.1
-  attackCooldown: 1
-  attackType: 0
-  targetPriority: 0
-  waypointReachDistance: 0.2
+  definition: {fileID: 11400000, guid: 618bfc0f88598b4479951174a9c8c84c, type: 2}
+  pathId: -1
   sideTargetLayer:
     serializedVersion: 2
     m_Bits: 128
-  sideTargetDetectionRange: 2
+  sideTargetDetectionRange: 4
 --- !u!114 &8641805696377868814
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -227,7 +222,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.1792453, g: 0, b: 0, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
