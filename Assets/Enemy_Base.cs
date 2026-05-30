@@ -13,10 +13,19 @@ public abstract class EnemyBase : MonoBehaviour, IPoolableDeath
     [SerializeField] protected AttackType attackType;
     [SerializeField] protected TargetPriority targetPriority;
 
+    [Header("Pathing")]
+    [SerializeField] protected float waypointReachDistance = 0.2f;
+    
     protected Transform currentTarget;
     protected Transform mainTarget;
     protected Collider2D currentTargetCollider;
     protected float attackCooldownTimer;
+    
+    protected int pathId = -1;
+    protected int currentPathIndex;
+    protected PathData currentPath;
+    protected Transform currentPathPoint;
+    protected Transform sideTarget;
     
     private IObjectPool<EnemyBase> pool;
     protected Health health;
@@ -32,30 +41,55 @@ public abstract class EnemyBase : MonoBehaviour, IPoolableDeath
     {
         attackCooldownTimer = 0f;
         currentTarget = null;
+        mainTarget = null;
         currentTargetCollider = null;
+
+        pathId = -1;
+        currentPathIndex = 0;
+        currentPath = null;
+        currentPathPoint = null;
+        sideTarget = null;
+
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+            rb.angularVelocity = 0f;
+        }
     }
 
     protected virtual void Update()
     {
         TickCooldown();
 
-        if (!IsTargetAlive())
+        if (!IsCurrentTargetValid())
         {
+            if (currentTarget == sideTarget)
+            {
+                sideTarget = null;
+            }
+
             currentTarget = null;
             currentTargetCollider = null;
         }
-        
-        if (currentTarget == null)
+
+        UpdatePathProgress();
+/*
+        if (sideTarget == null)
         {
             FindTarget();
+        }*/
+
+        if (currentTarget == null)
+        {
+            ResumePathTarget();
         }
     }
 
     protected virtual void FixedUpdate()
     {
-        if (!IsTargetAlive())
+        if (!IsCurrentTargetValid())
             return;
-        
+
         if (currentTarget == null)
             return;
 
@@ -65,7 +99,6 @@ public abstract class EnemyBase : MonoBehaviour, IPoolableDeath
         }
 
         float distance = GetDistanceToTarget();
-
 
         if (distance <= attackRange)
         {
@@ -82,6 +115,11 @@ public abstract class EnemyBase : MonoBehaviour, IPoolableDeath
         if (currentTarget == null)
             return float.MaxValue;
 
+        if (currentTarget == currentPathPoint)
+        {
+            return Vector2.Distance(rb.position, currentTarget.position);
+        }
+        
         if (currentTargetCollider != null)
         {
             Vector2 closestPoint = currentTargetCollider.ClosestPoint(rb.position);
@@ -99,7 +137,13 @@ public abstract class EnemyBase : MonoBehaviour, IPoolableDeath
 
     protected virtual bool CanAttack()
     {
-        return attackCooldownTimer <= 0f && IsTargetAlive();
+        if (currentTarget == null)
+            return false;
+
+        if (currentTarget == currentPathPoint)
+            return false;
+
+        return attackCooldownTimer <= 0f && IsCurrentTargetValid();
     }
 
     protected virtual void ResetAttackCooldown()
@@ -111,14 +155,60 @@ public abstract class EnemyBase : MonoBehaviour, IPoolableDeath
     {
         pool = enemyPool;
     }
+    
+    protected virtual bool IsCurrentTargetValid()
+    {
+        if (currentTarget == null)
+            return false;
 
-    public virtual void Initialize(Transform target, int pathId)
+        if (currentTarget == currentPathPoint)
+            return currentPathPoint != null;
+
+        Health targetHealth = currentTarget.GetComponentInParent<Health>();
+        if (targetHealth == null)
+            targetHealth = currentTarget.GetComponentInChildren<Health>();
+
+        return targetHealth != null && targetHealth.IsAlive;
+    }
+
+    public virtual void Initialize(Transform target, int newpathId)
     {
         mainTarget = target;
-        currentTarget = target;
-        currentTargetCollider = target.GetComponentInChildren<Collider2D>();
+        pathId = newpathId;
+        //currentTarget = target;
+        //currentTargetCollider = target.GetComponentInChildren<Collider2D>();
         attackCooldownTimer = 0f;
-
+        
+        currentPathIndex = 0;
+        sideTarget = null;
+        currentTarget = null;
+        currentTargetCollider = null;
+        
+        if (PathService.instance != null &&
+            PathService.instance.paths != null &&
+            pathId >= 0 &&
+            pathId < PathService.instance.paths.Length)
+        {
+            currentPath = PathService.instance.paths[pathId];
+        }
+        else
+        {
+            currentPath = null;
+        }
+        
+        if (currentPath != null && currentPath.points != null && currentPath.points.Length > 0)
+        {
+            currentPathPoint = currentPath.points[0];
+            currentTarget = currentPathPoint;
+            currentTargetCollider = null;
+        }
+        else
+        {
+            currentPathPoint = null;
+            currentTarget = mainTarget;
+            currentTargetCollider = mainTarget != null ? mainTarget.GetComponentInChildren<Collider2D>() : null;
+        }
+        
         if (health != null)
         {
             health.ResetHealth();
@@ -130,6 +220,15 @@ public abstract class EnemyBase : MonoBehaviour, IPoolableDeath
             rb.angularVelocity = 0f;
         }
     }
+    protected virtual void SetSideTarget(Transform target)
+    {
+        if (target == null)
+            return;
+
+        sideTarget = target;
+        currentTarget = sideTarget;
+        currentTargetCollider = sideTarget.GetComponentInChildren<Collider2D>();
+    }
 
     protected abstract void FindTarget();
     protected abstract void Move();
@@ -137,6 +236,15 @@ public abstract class EnemyBase : MonoBehaviour, IPoolableDeath
 
     protected virtual void Die()
     {
+        currentTarget = null;
+        currentTargetCollider = null;
+        currentPath = null;
+        currentPathPoint = null;
+        sideTarget = null;
+        mainTarget = null;
+        currentPathIndex = 0;
+        pathId = -1;
+        
         if (pool != null)
         {
             pool.Release(this);
@@ -158,6 +266,108 @@ public abstract class EnemyBase : MonoBehaviour, IPoolableDeath
 
         Health targetHealth = currentTarget.GetComponent<Health>();
         return targetHealth != null && targetHealth.IsAlive;
+    }
+    
+    protected virtual void UpdatePathProgress()
+    {
+        if (sideTarget != null)
+            return;
+
+        if (currentPath == null || currentPath.points == null || currentPath.points.Length == 0)
+        {
+            if (mainTarget != null && currentTarget != mainTarget)
+            {
+                currentPathPoint = null;
+                currentTarget = mainTarget;
+                currentTargetCollider = mainTarget.GetComponentInChildren<Collider2D>();
+            }
+
+            return;
+        }
+
+        if (currentPathIndex >= currentPath.points.Length)
+        {
+            currentPathPoint = null;
+            currentTarget = mainTarget;
+            currentTargetCollider = mainTarget != null ? mainTarget.GetComponentInChildren<Collider2D>() : null;
+            return;
+        }
+
+        currentPathPoint = currentPath.points[currentPathIndex];
+
+        if (currentPathPoint == null)
+            return;
+
+        float distanceToWaypoint = Vector2.Distance(rb.position, currentPathPoint.position);
+
+        if (distanceToWaypoint <= waypointReachDistance)
+        {
+            currentPathIndex++;
+
+            if (currentPathIndex >= currentPath.points.Length)
+            {
+                currentPathPoint = null;
+                currentTarget = mainTarget;
+                currentTargetCollider = mainTarget != null ? mainTarget.GetComponentInChildren<Collider2D>() : null;
+            }
+            else
+            {
+                currentPathPoint = currentPath.points[currentPathIndex];
+                currentTarget = currentPathPoint;
+                currentTargetCollider = null;
+            }
+        }
+    }
+    protected virtual void ClearSideTarget()
+    {
+        sideTarget = null;
+        currentTarget = null;
+        currentTargetCollider = null;
+        ResumePathTarget();
+    }
+
+    protected virtual void ResumePathTarget()
+    {
+        if (sideTarget != null)
+        {
+            currentTarget = sideTarget;
+            currentTargetCollider = sideTarget != null ? sideTarget.GetComponentInChildren<Collider2D>() : null;
+            return;
+        }
+
+        if (currentPath != null &&
+            currentPath.points != null &&
+            currentPathIndex >= 0 &&
+            currentPathIndex < currentPath.points.Length)
+        {
+            currentPathPoint = currentPath.points[currentPathIndex];
+            currentTarget = currentPathPoint;
+            currentTargetCollider = null;
+            return;
+        }
+
+        currentPathPoint = null;
+        currentTarget = mainTarget;
+        currentTargetCollider = mainTarget != null ? mainTarget.GetComponentInChildren<Collider2D>() : null;
+    }
+    
+    public Transform GetMainTarget() => mainTarget;
+    public Transform GetCurrentTarget() => currentTarget;
+    public Transform GetCurrentPathPoint() => currentPathPoint;
+    public Transform GetSideTarget() => sideTarget;
+    public int GetPathId() => pathId;
+    public int GetCurrentPathIndex() => currentPathIndex;
+    public bool HasSideTarget() => sideTarget != null;
+    
+    protected virtual bool CanSearchForSideTarget()
+    {
+        if (!gameObject.activeInHierarchy)
+            return false;
+
+        if (HasSideTarget())
+            return false;
+
+        return true;
     }
 }
 

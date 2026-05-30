@@ -10,36 +10,39 @@ public class GameManager : MonoBehaviour
     private float tickTimer;
 
     public static Action<int> OnTick;
+    public static Action<int> OnTick2;
+    public static Action<int> OnTick3;
     public static Action<int> OnTick5;
+    public static Action<int> OnTick10;
+
     private void Awake()
     {
         tick = 0;
+        tickTimer = 0f;
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
+    private void Update()
     {
         tickTimer += Time.deltaTime;
-        if (tickTimer >= TICK_TIMER_MAX)
+
+        while (tickTimer >= TICK_TIMER_MAX)
         {
             tickTimer -= TICK_TIMER_MAX;
             tick++;
-            if (OnTick != null)
-            {
-                OnTick?.Invoke(tick);
-            }
+
+            OnTick?.Invoke(tick);
+
+            if (tick % 2 == 0)
+                OnTick2?.Invoke(tick);
+
+            if (tick % 3 == 0)
+                OnTick3?.Invoke(tick);
 
             if (tick % 5 == 0)
-            {
                 OnTick5?.Invoke(tick);
-            }
-            
+
+            if (tick % 10 == 0)
+                OnTick10?.Invoke(tick);
         }
     }
 }

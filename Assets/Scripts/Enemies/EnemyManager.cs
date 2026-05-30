@@ -9,9 +9,12 @@ public class EnemyManager : MonoBehaviour
     [SerializeField] private EnemyBase enemyPrefab;
     [SerializeField] private int defaultCapacity = 50;
     [SerializeField] private int maxSize = 100;
+    
     [SerializeField] private Transform activeParent;
     [SerializeField] private Transform pooledParent;
-
+    
+    [SerializeField] private Transform mainTarget;
+    
     private IObjectPool<EnemyBase> pool;
     private readonly List<EnemyBase> activeEnemies = new();
 
@@ -38,9 +41,12 @@ public class EnemyManager : MonoBehaviour
 
     private EnemyBase CreateEnemy()
     {
-        EnemyBase enemy = Instantiate(enemyPrefab, pooledParent);
+        Transform parent = pooledParent != null ? pooledParent : transform;
+
+        EnemyBase enemy = Instantiate(enemyPrefab, parent);
         enemy.SetPool(pool);
         enemy.gameObject.SetActive(false);
+
         return enemy;
     }
 
@@ -59,6 +65,8 @@ public class EnemyManager : MonoBehaviour
 
     private void OnDestroyPoolObject(EnemyBase enemy)
     {
+        if (enemy == null)
+            return;
         Destroy(enemy.gameObject);
     }
 
@@ -68,8 +76,9 @@ public class EnemyManager : MonoBehaviour
 
         enemy.transform.position = position;
         enemy.transform.rotation = Quaternion.identity;
-        enemy.Initialize(mainTarget, pathId);
+        
         enemy.gameObject.SetActive(true);
+        enemy.Initialize(mainTarget, pathId);
 
         return enemy;
     }
@@ -98,5 +107,15 @@ public class EnemyManager : MonoBehaviour
     public List<EnemyBase> GetActiveEnemies()
     {
         return activeEnemies;
+    }
+
+    public Transform GetMainTarget()
+    {
+        return mainTarget;
+    }
+
+    public void SetMainTarget(Transform target)
+    {
+        mainTarget = target;
     }
 }

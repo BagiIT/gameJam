@@ -9,8 +9,6 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private bool autoStart = true;
 
     [Header("Target")] [SerializeField] private int pathId;
-    [SerializeField] private Transform mainTarget;
-
     [Header("Spawn Area")]
     [SerializeField] private float spawnRadius = 0f;
 
@@ -69,9 +67,27 @@ public class EnemySpawner : MonoBehaviour
             return;
         }
 
-        if (mainTarget == null)
+        if (PathService.instance == null)
         {
-            Debug.LogWarning("EnemySpawner: mainTarget is null.");
+            Debug.LogWarning("EnemySpawner: PathService.instance is null.");
+            return;
+        }
+
+        if (PathService.instance.paths == null || PathService.instance.paths.Length == 0)
+        {
+            Debug.LogWarning("EnemySpawner: No paths configured in PathService.");
+            return;
+        }
+
+        if (pathId < 0 || pathId >= PathService.instance.paths.Length)
+        {
+            Debug.LogWarning($"EnemySpawner: pathId {pathId} is out of range.");
+            return;
+        }
+
+        if (PathService.instance.paths[pathId] == null)
+        {
+            Debug.LogWarning($"EnemySpawner: Path at index {pathId} is null.");
             return;
         }
 
@@ -83,11 +99,30 @@ public class EnemySpawner : MonoBehaviour
             spawnPosition += new Vector3(offset.x, offset.y, 0f);
         }
 
-        EnemyManager.Instance.SpawnEnemy(spawnPosition, PathService.instance.paths[0].Id);
+        EnemyManager.Instance.SpawnEnemy(spawnPosition, pathId);
     }
 
-    public void SetMainTarget(Transform target)
+    public void SetPathId(int newPathId)
     {
-        mainTarget = target;
+        pathId = newPathId;
+    }
+
+    public int GetPathId()
+    {
+        return pathId;
+    }
+
+    public bool IsSpawning()
+    {
+        return isSpawning;
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (spawnRadius <= 0f)
+            return;
+
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, spawnRadius);
     }
 }
