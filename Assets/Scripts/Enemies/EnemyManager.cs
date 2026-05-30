@@ -62,13 +62,13 @@ public class EnemyManager : MonoBehaviour
         Destroy(enemy.gameObject);
     }
 
-    public EnemyBase SpawnEnemy(Vector3 position, Transform mainTarget)
+    public EnemyBase SpawnEnemy(Vector3 position, int pathId)
     {
         EnemyBase enemy = pool.Get();
 
         enemy.transform.position = position;
         enemy.transform.rotation = Quaternion.identity;
-        enemy.Initialize(mainTarget);
+        enemy.Initialize(mainTarget, pathId);
         enemy.gameObject.SetActive(true);
 
         return enemy;

@@ -8,7 +8,7 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private float spawnInterval = 1f;
     [SerializeField] private bool autoStart = true;
 
-    [Header("Target")]
+    [Header("Target")] [SerializeField] private int pathId;
     [SerializeField] private Transform mainTarget;
 
     [Header("Spawn Area")]
@@ -83,7 +83,7 @@ public class EnemySpawner : MonoBehaviour
             spawnPosition += new Vector3(offset.x, offset.y, 0f);
         }
 
-        EnemyManager.Instance.SpawnEnemy(spawnPosition, mainTarget);
+        EnemyManager.Instance.SpawnEnemy(spawnPosition, PathService.instance.paths[0].Id);
     }
 
     public void SetMainTarget(Transform target)

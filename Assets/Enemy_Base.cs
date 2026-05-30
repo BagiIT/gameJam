@@ -112,7 +112,7 @@ public abstract class EnemyBase : MonoBehaviour, IPoolableDeath
         pool = enemyPool;
     }
 
-    public virtual void Initialize(Transform target)
+    public virtual void Initialize(Transform target, int pathId)
     {
         mainTarget = target;
         currentTarget = target;
