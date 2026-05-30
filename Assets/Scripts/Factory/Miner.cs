@@ -2,21 +2,14 @@ using System;
 using System.Runtime.InteropServices;
 using UnityEngine;
 
-public class Miner : MonoBehaviour, IFactoryInterface
+public class Miner : MonoBehaviour,IHoverSelectable
 {
     [SerializeField] private BaseDefinition_Factory definition;
 
     private RecipeDefinition recipe = null;
-    
-    [SerializeField]private int tickCounter = 0;
-    
-    [SerializeField]private int itemAmount = 0;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
 
-    void Start()
-    {
-       
-    }
+    [SerializeField] private int tickCounter = 0;
+    [SerializeField] private int itemAmount = 0;
 
     private void OnDisable()
     {
@@ -26,6 +19,7 @@ public class Miner : MonoBehaviour, IFactoryInterface
     public void SetRecipeId(int id)
     {
         Debug.Log($"SetRecipeId {id}");
+
         for (int i = 0; i < RecipeDatabase.Instance.Buildings.Length; i++)
         {
             if (RecipeDatabase.Instance.Buildings[i].Id == id)
@@ -35,12 +29,15 @@ public class Miner : MonoBehaviour, IFactoryInterface
                 return;
             }
         }
+
         Debug.Log($"No recipe found with id {id}");
     }
 
-
     private void Tick(int tick)
     {
+        if (recipe == null)
+            return;
+
         if (tickCounter < recipe.processingTimeinTicks)
         {
             tickCounter++;
@@ -48,39 +45,17 @@ public class Miner : MonoBehaviour, IFactoryInterface
         else
         {
             tickCounter = 0;
-            itemAmount += recipe.outputAmount;
+            MainBase.Instance.AddOreInventory(recipe.outputAmount);
         }
     }
 
-    public bool CanExtract()
+    public void SetHovered(bool value)
     {
-        return recipe != null && itemAmount > 0;
+        throw new NotImplementedException();
     }
 
-    public bool TryExtract(out ItemStack item)
+    public void SetSelected(bool value)
     {
-        item = default;
-
-        if (!CanExtract())
-            return false;
-
-        item = new ItemStack
-        {
-            itemId = recipe.outputItem.Id,
-            amount = 1
-        };
-
-        itemAmount -= 1;
-        return true;
-    }
-
-    public bool CanInsert(ItemStack item)
-    {
-        return false;
-    }
-
-    public bool TryInsert(ItemStack item)
-    {
-        return false;
+        throw new NotImplementedException();
     }
 }

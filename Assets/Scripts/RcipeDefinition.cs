@@ -7,15 +7,10 @@ using UnityEngine;
 public class RecipeDefinition : ScriptableObject
 {
     public int Id;
-    [Serializable]
-    public class Ingredient
-    {
-        public ItemDefinition item;
-        public int amount;
-    }
     public string Recipe_Name;
     
-    public List<Ingredient> inputItems;
+    public ItemDefinition inputItem;
+    public int inputAmount = 1;
     
     public ItemDefinition outputItem;
     public int outputAmount = 1;

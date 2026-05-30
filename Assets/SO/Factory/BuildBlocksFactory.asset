@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6affca4806f9904419b49d35fcd1ddd1, type: 3}
+  m_Name: BuildBlocksFactory
+  m_EditorClassIdentifier: Assembly-CSharp::BaseDefinition_Factory
+  Id: 1
+  Name: BuildBlockFactory
+  Icon: {fileID: 0}
+  Description: 
+  AvailableRecipes:
+  - {fileID: 11400000, guid: 092c1f75e0353a048aac04e93d0f014f, type: 2}
+  BuildingPrefab: {fileID: 2153275415658662211, guid: 9bb4ce60a36d96f41b56a4068a3722af, type: 3}
+  InputPortAmount: 0
+  OutputPortAmount: 0
+  BuildingMainCategory: 0
+  BuildingSubCategory: 1
+  CostToBuild: 10

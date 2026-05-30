@@ -1,8 +1,10 @@
+using System;
 using UnityEngine;
 using System.Collections.Generic;
 
 public class PlayerInventory : MonoBehaviour
 {
+    [System.Serializable]
     public class ResourceEntry
     {
         public ItemDefinition item;
@@ -10,7 +12,7 @@ public class PlayerInventory : MonoBehaviour
     }
 
     public List<ResourceEntry> resources = new List<ResourceEntry>();
-
+    public static Action OnInventoryChanged;
     public int Get(ItemDefinition item)
     {
         ResourceEntry entry = resources.Find(x => x.item == item);
@@ -28,6 +30,7 @@ public class PlayerInventory : MonoBehaviour
         }
 
         entry.amount += amount;
+        OnInventoryChanged?.Invoke();
     }
 
     public bool Remove(ItemDefinition item, int amount)
@@ -38,6 +41,7 @@ public class PlayerInventory : MonoBehaviour
             return false;
 
         entry.amount -= amount;
+        OnInventoryChanged?.Invoke();
         return true;
     }
 }

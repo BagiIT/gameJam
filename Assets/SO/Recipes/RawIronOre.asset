@@ -15,6 +15,6 @@ MonoBehaviour:
   Id: 0
   Recipe_Name: Raw Iron Ore
   inputItems: []
-  outputItem: {fileID: 11400000, guid: b15516633576c764a93a062f89487c88, type: 2}
+  outputItem: {fileID: 11400000, guid: 8bb2fade9d99c2048b243278f48d917d, type: 2}
   outputAmount: 1
   processingTimeinTicks: 50

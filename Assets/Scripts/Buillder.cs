@@ -4,15 +4,6 @@ using UnityEngine.InputSystem;
 
 public class Buillder : MonoBehaviour
 {
-
-     private enum BuildState
-    {
-        None,
-        Building,
-        BeltSelectStart,
-        BeltSelectEnd
-    }
-
     [Header("Factory Placement")]
     [SerializeField] private BaseDefinition_Factory placment;
     [SerializeField] private LayerMask targetMask;
@@ -21,31 +12,34 @@ public class Buillder : MonoBehaviour
     [Header("Belt Placement")]
     [SerializeField] private GameObject beltPrefab;
     [SerializeField] private LayerMask machineMask;
+    [SerializeField] private float beltWidth = 0.5f;
 
     private GameObject hologram;
     private Camera mainCamera;
 
-    private BuildState currentState = BuildState.None;
 
     private GameObject firstMachine;
     private GameObject secondMachine;
+    private IItemOutput firstOutput;
 
-    void Start()
+    private void Start()
     {
         mainCamera = Camera.main;
+        PlayerUISync.OnBuildingSelected += EnterBuildingMode;
     }
 
-    void Update()
+    private void OnDestroy()
+    {
+        PlayerUISync.OnBuildingSelected -= EnterBuildingMode;
+    }
+
+    private void Update()
     {
         HandleHotkeys();
 
-        if (currentState == BuildState.Building)
+        if (MainBase.Instance.CurrentState == State.Building)
         {
             HandleBuildingMode();
-        }
-        else if (currentState == BuildState.BeltSelectStart || currentState == BuildState.BeltSelectEnd)
-        {
-            HandleBeltMode();
         }
     }
 
@@ -61,11 +55,6 @@ public class Buillder : MonoBehaviour
             EnterBuildingMode(2);
         }
 
-        if (Keyboard.current.digit5Key.wasPressedThisFrame)
-        {
-            EnterBeltMode();
-        }
-
         if (Mouse.current.rightButton.wasPressedThisFrame)
         {
             CancelCurrentMode();
@@ -79,15 +68,8 @@ public class Buillder : MonoBehaviour
 
         if (hologram != null)
         {
-            currentState = BuildState.Building;
+            MainBase.Instance.CurrentState = State.Building;
         }
-    }
-
-    private void EnterBeltMode()
-    {
-        CancelCurrentMode();
-        currentState = BuildState.BeltSelectStart;
-        Debug.Log("Belt mode: select first machine");
     }
 
     private void CancelCurrentMode()
@@ -95,7 +77,8 @@ public class Buillder : MonoBehaviour
         ClearHologram();
         firstMachine = null;
         secondMachine = null;
-        currentState = BuildState.None;
+        firstOutput = null;
+        MainBase.Instance.CurrentState = State.None;
     }
 
     private void HandleBuildingMode()
@@ -110,103 +93,39 @@ public class Buillder : MonoBehaviour
 
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
-            if (TryPlace())
+            if (!TryPlace())
+                return;
+
+            ItemDefinition buildingBlockItem = ItemDatabase.Instance.Buildings[1];
+
+            int currentBlocks = MainBase.Instance.PlayerInventory.Get(buildingBlockItem);
+            if (currentBlocks < placment.CostToBuild)
             {
-                var building = Instantiate(placment.BuildingPrefab, hologram.transform.position, Quaternion.identity);
-
-                if (placment.BuildingSubCategory == SubCategory.Miner)
-                {
-                    Miner miner = building.GetComponent<Miner>();
-                    if (miner != null)
-                    {
-                        miner.SetRecipeId(0);
-                    }
-                }
-            }
-        }
-    }
-
-    private void HandleBeltMode()
-    {
-        if (!Mouse.current.leftButton.wasPressedThisFrame)
-            return;
-
-        if (!TryGetMachineUnderMouse(out GameObject clickedMachine))
-            return;
-
-        if (currentState == BuildState.BeltSelectStart)
-        {
-            firstMachine = clickedMachine;
-            currentState = BuildState.BeltSelectEnd;
-            Debug.Log($"Belt start selected: {firstMachine.name}");
-            return;
-        }
-
-        if (currentState == BuildState.BeltSelectEnd)
-        {
-            secondMachine = clickedMachine;
-
-            if (secondMachine == firstMachine)
-            {
-                Debug.Log("Cannot connect machine to itself");
+                Debug.Log("Not enough building blocks");
                 return;
             }
 
-            CreateBelt(firstMachine, secondMachine);
-
-            firstMachine = null;
-            secondMachine = null;
-            currentState = BuildState.BeltSelectStart;
-            Debug.Log("Belt created. Select first machine for next belt.");
-        }
-    }
-
-    private void CreateBelt(GameObject startMachine, GameObject endMachine)
-    {
-        if (beltPrefab == null)
-        {
-            Debug.LogWarning("No belt prefab assigned");
-            return;
-        }
-
-        Vector3 beltPosition = (startMachine.transform.position + endMachine.transform.position) * 0.5f;
-        GameObject belt = Instantiate(beltPrefab, beltPosition, Quaternion.identity);
-
-        Belt beltComponent = belt.GetComponent<Belt>();
-        if (beltComponent == null)
-        {
-            Debug.LogWarning("Belt prefab has no Belt component");
-            return;
-        }
-
-        beltComponent.SetEndpoints(startMachine, endMachine);
-    }
-
-    private bool TryGetMachineUnderMouse(out GameObject machine)
-    {
-        machine = null;
-
-        if (!RaycastOnLayer(Mouse.current.position.ReadValue(), machineMask, out RaycastHit2D hit))
-            return false;
-
-        Transform current = hit.collider.transform;
-
-        while (current != null)
-        {
-            foreach (var mb in current.GetComponents<MonoBehaviour>())
+            bool removed = MainBase.Instance.PlayerInventory.Remove(buildingBlockItem, placment.CostToBuild);
+            if (!removed)
             {
-                if (mb is IFactoryInterface)
-                {
-                    machine = current.gameObject;
-                    return true;
-                }
+                Debug.Log("Failed to remove building cost");
+                return;
             }
 
-            current = current.parent;
-        }
+            var building = Instantiate(placment.BuildingPrefab, hologram.transform.position, Quaternion.identity);
 
-        return false;
+            if (placment.BuildingSubCategory == SubCategory.Miner)
+            {
+                Miner miner = building.GetComponent<Miner>();
+                if (miner != null)
+                {
+                    miner.SetRecipeId(0);
+                }
+            }
+        }
     }
+    
+
     private bool TryPlace()
     {
         Collider2D minerHit = Physics2D.OverlapPoint(hologram.transform.position, minerMask);
@@ -279,5 +198,11 @@ public class Buillder : MonoBehaviour
             Destroy(hologram);
             hologram = null;
         }
+    }
+    
+    private bool HasEnoughBuildingBlocks()
+    {
+        int current = MainBase.Instance.PlayerInventory.Get(ItemDatabase.Instance.Buildings[1]);
+        return current >= placment.CostToBuild;
     }
 }

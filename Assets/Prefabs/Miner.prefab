@@ -148,6 +148,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5178081736282231275}
   - component: {fileID: 2170073629547954760}
+  - component: {fileID: -8443398188389406579}
   m_Layer: 7
   m_Name: Miner
   m_TagString: Untagged
@@ -186,3 +187,17 @@ MonoBehaviour:
   definition: {fileID: 11400000, guid: 3177e8c7f631d774e971a59df5d6509b, type: 2}
   tickCounter: 0
   itemAmount: 0
+--- !u!114 &-8443398188389406579
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8841883796996934246}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01458ece196723846a1a3a969c912681, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Health
+  maxHealth: 10
+  currentHealth: 0

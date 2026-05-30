@@ -10,6 +10,8 @@ public class BaseDefinition_Factory : BaseDefinition
     [Range(0, 5)] public int OutputPortAmount;
     public Category BuildingMainCategory;
     public SubCategory BuildingSubCategory;
+
+    public int CostToBuild;
 }
 
 public enum Category
