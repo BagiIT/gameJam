@@ -89,10 +89,18 @@ public class WaveManager : MonoBehaviour
         currentWaveDifficulty = CalculateWaveDifficulty(currentWave);
 
         List<EnemyDefinition> wavePlan = BuildWavePlan(currentWaveEnemyTarget, currentWaveDifficulty);
+        EnemySpawner selectedSpawner = GetRandomSpawner();
+
+        if (selectedSpawner == null)
+        {
+            Debug.LogWarning("WaveManager: No valid spawner found for this wave.");
+            waveRunning = false;
+            yield break;
+        }
 
         for (int i = 0; i < wavePlan.Count; i++)
         {
-            SpawnFromRandomSpawner(wavePlan[i]);
+            selectedSpawner.SpawnOne(wavePlan[i]);
 
             if (spawnInterval > 0f)
                 yield return new WaitForSeconds(spawnInterval);
@@ -216,5 +224,19 @@ public class WaveManager : MonoBehaviour
     {
         yield return StartCoroutine(RunNextWaveRoutine());
         waveLoopRoutine = null;
+    }
+    private EnemySpawner GetRandomSpawner()
+    {
+        if (spawners == null || spawners.Length == 0)
+            return null;
+
+        List<EnemySpawner> validSpawners = spawners
+            .Where(s => s != null)
+            .ToList();
+
+        if (validSpawners.Count == 0)
+            return null;
+
+        return validSpawners[Random.Range(0, validSpawners.Count)];
     }
 }

@@ -1,6 +1,8 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class PlayerUISync : MonoBehaviour
 {
@@ -20,16 +22,23 @@ public class PlayerUISync : MonoBehaviour
     public static Action<int> OnBuildingSelected;
     public static Action<int> OnTurretSelected;
     public static Action<ItemDefinition, int> OnProductionRequested;
+
+    [SerializeField] private Image deconsturct;
+    [SerializeField] private AudioSource audioSource;
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
     {
+        if (deconsturct != null)
+            deconsturct.gameObject.SetActive(false);
         Refresh();
         if (MainBase.Instance != null && MainBase.Instance.CurrentState == State.StartMenu)
         {
             if (startGamePanel != null)
                 startGamePanel.SetActive(true);
         }
+        if (startGamePanel != null)
+                startGamePanel.SetActive(true);
     }
 
     void OnEnable()
@@ -53,8 +62,17 @@ public class PlayerUISync : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
-        
+        if (MainBase.Instance.CurrentState == State.Deconstructing)
+        {
+            if(!deconsturct.gameObject.activeInHierarchy)
+                deconsturct.gameObject.SetActive(true);
+            
+            deconsturct.transform.SetPositionAndRotation(Mouse.current.position.ReadValue(), Quaternion.identity);
+        }else
+        {
+            if(deconsturct.gameObject.activeInHierarchy)
+                deconsturct.gameObject.SetActive(false);
+        }
         
     }
 
@@ -88,5 +106,7 @@ public class PlayerUISync : MonoBehaviour
 
         if (waveManager != null)
             waveManager.StartWaveLoop();
+        
+        audioSource.Play();
     }
 }

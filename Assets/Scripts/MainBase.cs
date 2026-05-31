@@ -47,6 +47,7 @@ public class MainBase : MonoBehaviour
         // optionally also stop time:
         // Time.timeScale = 0f;
     }
+    
 
     public void AddOreInventory(int amount)
     {

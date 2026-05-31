@@ -16,7 +16,7 @@ MonoBehaviour:
   EnemyName: Range Enemy
   Prefab: {fileID: 166417112789582985, guid: 8f9dd0711e73b914fa081df3e26a4d70, type: 3}
   MaxHealth: 10
-  MoveSpeed: 1
+  MoveSpeed: 3
   AttackDamage: 2
   AttackRange: 8
   AttackCooldown: 1

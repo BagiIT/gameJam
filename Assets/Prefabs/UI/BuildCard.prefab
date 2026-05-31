@@ -151,6 +151,7 @@ GameObject:
   - component: {fileID: 7907293962340822028}
   - component: {fileID: 2523293807375407299}
   - component: {fileID: 4895777067769513267}
+  - component: {fileID: 1386455202428453529}
   m_Layer: 0
   m_Name: BuildCard
   m_TagString: Untagged
@@ -261,6 +262,22 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1386455202428453529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4429015207516623889}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f46ea69d28fd9ed41aa2be405e006af3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  tooltipText: 
+  tooltipCanvasGroup: {fileID: 0}
+  tooltipLabel: {fileID: 0}
+  fadeSpeed: 10
 --- !u!1 &6356490938014976721
 GameObject:
   m_ObjectHideFlags: 0

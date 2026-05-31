@@ -29,7 +29,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 4, y: 4, z: 4}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3334532743773553223}
@@ -137,7 +137,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 0.7, y: 0.66}
   m_EdgeRadius: 0
 --- !u!50 &3571911620509137509
 Rigidbody2D:
@@ -253,7 +253,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01458ece196723846a1a3a969c912681, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 10
+  maxHealth: 40
   flashOnDamage: 1
   flashRenderers: []
   damageFlashColor: {r: 1, g: 0.35, b: 0.35, a: 1}
@@ -403,7 +403,7 @@ Transform:
   m_GameObject: {fileID: 5969576670302644592}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 4.53, y: -0.1, z: 0}
+  m_LocalPosition: {x: 5.05, y: -0.1, z: 0}
   m_LocalScale: {x: 0.0939, y: 0.0939, z: 0.0939}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -605,7 +605,7 @@ Transform:
   m_GameObject: {fileID: 6358908583545651392}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
-  m_LocalPosition: {x: 0.08, y: 4.46, z: 0}
+  m_LocalPosition: {x: 0.08, y: 3.95, z: 0}
   m_LocalScale: {x: 0.0939, y: 0.0939, z: 0.0939}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -807,7 +807,7 @@ Transform:
   m_GameObject: {fileID: 6861629642784135810}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: -0.7071068, w: 0.7071068}
-  m_LocalPosition: {x: -0.09, y: -4.51, z: 0}
+  m_LocalPosition: {x: -0.09, y: -3.2, z: 0}
   m_LocalScale: {x: 0.0939, y: 0.0939, z: 0.0939}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1059,7 +1059,7 @@ Transform:
   m_GameObject: {fileID: 8446526882336219173}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: -1, w: 0}
-  m_LocalPosition: {x: -4.46, y: -0.04, z: 0}
+  m_LocalPosition: {x: -4.16, y: -0.04, z: 0}
   m_LocalScale: {x: 0.0939, y: 0.0939, z: 0.0939}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -17,7 +17,7 @@ MonoBehaviour:
   Icon: {fileID: 0}
   Description: 
   Range: 10
-  Damage: 2
+  Damage: 4
   FireCooldown: 1
   RotateSpeed: 360
   AmmoItem: {fileID: 11400000, guid: 712d3506417ca114298c585ce7008b1d, type: 2}

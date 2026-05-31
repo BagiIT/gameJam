@@ -16,7 +16,7 @@ MonoBehaviour:
   EnemyName: Test
   Prefab: {fileID: 166417112789582985, guid: 8cf98e679a790a54fa8598a427619535, type: 3}
   MaxHealth: 10
-  MoveSpeed: 2
+  MoveSpeed: 5
   AttackDamage: 1
   AttackRange: 2
   AttackCooldown: 1

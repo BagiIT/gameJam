@@ -29,8 +29,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 4017933729070261224}
   m_Father: {fileID: 3334532743773553223}
@@ -84,7 +84,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 00810d7b7a8532545aa0acb99512a61f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c9b6ad09db54c2fa182880dd6c159a34, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -132,7 +132,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 5.35, y: 5.29}
+    oldSize: {x: 3, y: 3.744361}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -220,7 +220,7 @@ MonoBehaviour:
   isActive: 0
   range: 20
   damage: 100
-  fireCooldown: 1
+  fireCooldown: 1.5
   rotateSpeed: 360
   ammoItem: {fileID: 11400000, guid: 712d3506417ca114298c585ce7008b1d, type: 2}
   ammoPerShot: 1
@@ -260,7 +260,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01458ece196723846a1a3a969c912681, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 10
+  maxHealth: 30
+  flashOnDamage: 1
+  flashRenderers: []
+  damageFlashColor: {r: 1, g: 0.35, b: 0.35, a: 1}
+  damageFlashDuration: 0.15
 --- !u!50 &7780754301676207995
 Rigidbody2D:
   serializedVersion: 5

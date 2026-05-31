@@ -15,7 +15,7 @@ MonoBehaviour:
   Id: 2
   EnemyName: Tank
   Prefab: {fileID: 166417112789582985, guid: c604966bad6c83c4bafc199308a020e6, type: 3}
-  MaxHealth: 10
+  MaxHealth: 1000
   MoveSpeed: 2
   AttackDamage: 1
   AttackRange: 0.5
@@ -26,5 +26,5 @@ MonoBehaviour:
   DifficultyValue: 1
   UnlockAtWave: 5
   UnlockAtDifficulty: 0
-  SpawnWeight: 10
+  SpawnWeight: 100
   MaxPerWave: 1

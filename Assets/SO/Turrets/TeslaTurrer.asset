@@ -18,7 +18,7 @@ MonoBehaviour:
   Description: 
   Range: 20
   Damage: 100
-  FireCooldown: 1
+  FireCooldown: 1.5
   RotateSpeed: 360
   AmmoItem: {fileID: 11400000, guid: 712d3506417ca114298c585ce7008b1d, type: 2}
   AmmoPerShot: 1
