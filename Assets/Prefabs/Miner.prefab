@@ -82,8 +82,8 @@ SpriteRenderer:
   m_SortingLayer: 1
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 75f5f34dc1b5347e0b8351032682f224, type: 3}
-  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 4a45c6009b8f0adc681732455ed3d0d5, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -129,8 +129,8 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 0.21133333}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.28866667}
-    oldSize: {x: 1, y: 1}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 0.73, y: 0.62}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -203,6 +203,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 10
+  flashOnDamage: 1
+  flashRenderers: []
+  damageFlashColor: {r: 1, g: 0.35, b: 0.35, a: 1}
+  damageFlashDuration: 0.15
 --- !u!114 &6391546745671682053
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -216,10 +220,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TickSquashStretch2D
   visual: {fileID: 2579257107493798967}
-  stretchScale: {x: 0.85, y: 1.2}
-  reboundScale: {x: 1.08, y: 0.94}
-  stretchTime: 0.05
-  reboundTime: 0.04
-  recoverTime: 0.08
-  wigglePosition: 0
-  positionOffset: {x: 0, y: 0.03}
+  loopScale: {x: 0.975, y: 1.025}
+  loopFrequency: 7
+  enterSpeed: 8
+  exitSpeed: 10
+  loopLerpSpeed: 12
+  bigStretchScale: {x: 0.9, y: 1.1}
+  bigReboundScale: {x: 1.035, y: 0.965}
+  bigStretchTime: 0.07
+  bigReboundTime: 0.06
+  bigRecoverTime: 0.1

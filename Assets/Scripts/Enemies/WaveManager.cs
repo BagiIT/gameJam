@@ -12,7 +12,7 @@ public class WaveManager : MonoBehaviour
     [Header("Wave Timing")]
     [SerializeField] private float timeBetweenWaves = 8f;
     [SerializeField] private float spawnInterval = 0.35f;
-    [SerializeField] private bool autoStart = true;
+    [SerializeField] private bool autoStart = false;
     [SerializeField] private bool waitForAllEnemiesDeadBeforeNextWave = true;
 
     [Header("Base Scaling")]
@@ -38,7 +38,7 @@ public class WaveManager : MonoBehaviour
 
     private void Start()
     {
-        if (autoStart)
+        if (autoStart && MainBase.Instance != null && MainBase.Instance.CurrentState == State.Playing)
         {
             StartWaveLoop();
         }
@@ -74,13 +74,9 @@ public class WaveManager : MonoBehaviour
             }
 
             if (timeBetweenWaves > 0f)
-            {
                 yield return new WaitForSeconds(timeBetweenWaves);
-            }
             else
-            {
                 yield return null;
-            }
         }
     }
 
@@ -99,13 +95,9 @@ public class WaveManager : MonoBehaviour
             SpawnFromRandomSpawner(wavePlan[i]);
 
             if (spawnInterval > 0f)
-            {
                 yield return new WaitForSeconds(spawnInterval);
-            }
             else
-            {
                 yield return null;
-            }
         }
 
         waveRunning = false;

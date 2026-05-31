@@ -12,6 +12,11 @@ public class PlayerUISync : MonoBehaviour
     [SerializeField] private ItemDefinition blockItem;
     [SerializeField] private ItemDefinition ammoItem;
 
+    [Header("Start Game UI")]
+    [SerializeField] private GameObject startGamePanel;
+    [SerializeField] private WaveManager waveManager;
+    [SerializeField] private PlayerController playerController;
+    
     public static Action<int> OnBuildingSelected;
     public static Action<int> OnTurretSelected;
     public static Action<ItemDefinition, int> OnProductionRequested;
@@ -20,6 +25,11 @@ public class PlayerUISync : MonoBehaviour
     private void Start()
     {
         Refresh();
+        if (MainBase.Instance != null && MainBase.Instance.CurrentState == State.StartMenu)
+        {
+            if (startGamePanel != null)
+                startGamePanel.SetActive(true);
+        }
     }
 
     void OnEnable()
@@ -61,5 +71,22 @@ public class PlayerUISync : MonoBehaviour
     public void RequestProduction(ItemDefinition item, int amount)
     {
         OnProductionRequested?.Invoke(item, amount);
+    }
+    
+    public void StartGame()
+    {
+        if (MainBase.Instance == null)
+            return;
+
+        MainBase.Instance.StartGame();
+
+        if (startGamePanel != null)
+            startGamePanel.SetActive(false);
+
+        if (playerController != null)
+            playerController.SetInputEnabled(true);
+
+        if (waveManager != null)
+            waveManager.StartWaveLoop();
     }
 }

@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8641805696377868814}
   - component: {fileID: 8625009448918063344}
   - component: {fileID: 1923365549553063740}
+  - component: {fileID: 3508992163449797171}
   m_Layer: 8
   m_Name: Test_Enemy
   m_TagString: Untagged
@@ -67,6 +68,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 10
+  flashOnDamage: 1
+  flashRenderers: []
+  damageFlashColor: {r: 1, g: 0.35, b: 0.35, a: 1}
+  damageFlashDuration: 0.15
 --- !u!61 &8625009448918063344
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -140,6 +145,26 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &3508992163449797171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 166417112789582985}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ae6913cb049ee040ba822a8d5561791, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyWabble
+  model: {fileID: 0}
+  speedForMaxEffect: 0.2
+  minSpeedToWobble: 0.0001
+  bobFrequency: 18
+  bobAmount: 0.35
+  rotationAmount: 25
+  blendSpeed: 25
+  returnSpeed: 20
 --- !u!1 &325000294336355315
 GameObject:
   m_ObjectHideFlags: 0

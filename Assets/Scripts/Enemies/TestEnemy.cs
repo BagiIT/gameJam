@@ -126,7 +126,15 @@ public class TestEnemy : EnemyBase
             ClearSideTarget();
             return;
         }
-
+        
+        Vector3 start = transform.position;
+        Vector3 end = currentTarget.transform.position;
+        
+        if (EffectService.Instance != null)
+        {
+            EffectService.Instance.RequestBurst("machine_hit",end, Quaternion.identity,null, 0.08f);
+        }
+        
         damageable.TakeDamage(AttackDamage);
         ResetAttackCooldown();
     }

@@ -23,4 +23,4 @@ MonoBehaviour:
   OutputPortAmount: 0
   BuildingMainCategory: 0
   BuildingSubCategory: 1
-  CostToBuild: 10
+  CostToBuild: 5

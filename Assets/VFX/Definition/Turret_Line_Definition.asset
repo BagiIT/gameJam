@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6eacfc5189f882345a33e7cdea57ef31, type: 3}
   m_Name: Turret_Line_Definition
   m_EditorClassIdentifier: Assembly-CSharp::EffectDefinition
-  effectId: turret_line
+  effectId: bullet_line
   playbackType: 2
-  prefab: {fileID: 0}
+  prefab: {fileID: 2514654341579173244, guid: 1735b3644504b524f8e07d1d07158e23, type: 3}
   defaultPoolSize: 8
   collectionCheck: 0
   expandable: 1
-  fallbackReturnDelay: 1
+  fallbackReturnDelay: 0.08

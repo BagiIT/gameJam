@@ -34,6 +34,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4717705956576455927}
+  - {fileID: 5199615146348859652}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2037820618553274708
@@ -49,9 +50,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Factory
   recipe: {fileID: 11400000, guid: f1b13efb3b42e344795ae7717e2db67e, type: 2}
+  BuildingId: 0
   queuedAmount: 0
   progressTicks: 0
   isProcessing: 0
+  healthBar: {fileID: 8618943390603949931}
   completePulse: {fileID: 5671012646261693581}
 --- !u!114 &8482088726481417863
 MonoBehaviour:
@@ -80,6 +83,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 10
+  flashOnDamage: 1
+  flashRenderers: []
+  damageFlashColor: {r: 1, g: 0.35, b: 0.35, a: 1}
+  damageFlashDuration: 0.15
 --- !u!114 &5671012646261693581
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -93,13 +100,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TickSquashStretch2D
   visual: {fileID: 4717705956576455927}
-  stretchScale: {x: 0.85, y: 1.2}
-  reboundScale: {x: 1.08, y: 0.94}
-  stretchTime: 0.05
-  reboundTime: 0.04
-  recoverTime: 0.08
-  wigglePosition: 0
-  positionOffset: {x: 0, y: 0.03}
+  loopScale: {x: 0.975, y: 1.025}
+  loopFrequency: 7
+  enterSpeed: 8
+  exitSpeed: 10
+  loopLerpSpeed: 12
+  bigStretchScale: {x: 0.85, y: 1.2}
+  bigReboundScale: {x: 1.08, y: 0.94}
+  bigStretchTime: 0.05
+  bigReboundTime: 0.04
+  bigRecoverTime: 0.08
 --- !u!1 &7435307732939920250
 GameObject:
   m_ObjectHideFlags: 0
@@ -129,8 +139,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 6644099994356014644}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -183,8 +193,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
-  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_Sprite: {fileID: 21300000, guid: de0799ecfcd87a30d9c6231e1df71c59, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -231,13 +241,13 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 1}
+    oldSize: {x: 2.14, y: 2.08}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 2, y: 2}
   m_EdgeRadius: 0
 --- !u!50 &2082586858796673589
 Rigidbody2D:
@@ -266,3 +276,76 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!1001 &4675585088395471991
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 6644099994356014644}
+    m_Modifications:
+    - target: {fileID: 633808739680501107, guid: 2dcaf49f697cd14468d355375f533e7c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.04015
+      objectReference: {fileID: 0}
+    - target: {fileID: 633808739680501107, guid: 2dcaf49f697cd14468d355375f533e7c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.79458
+      objectReference: {fileID: 0}
+    - target: {fileID: 633808739680501107, guid: 2dcaf49f697cd14468d355375f533e7c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 633808739680501107, guid: 2dcaf49f697cd14468d355375f533e7c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 633808739680501107, guid: 2dcaf49f697cd14468d355375f533e7c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 633808739680501107, guid: 2dcaf49f697cd14468d355375f533e7c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 633808739680501107, guid: 2dcaf49f697cd14468d355375f533e7c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 633808739680501107, guid: 2dcaf49f697cd14468d355375f533e7c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 633808739680501107, guid: 2dcaf49f697cd14468d355375f533e7c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 633808739680501107, guid: 2dcaf49f697cd14468d355375f533e7c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1846430628591618510, guid: 2dcaf49f697cd14468d355375f533e7c, type: 3}
+      propertyPath: m_Name
+      value: HealthBar
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2dcaf49f697cd14468d355375f533e7c, type: 3}
+--- !u!4 &5199615146348859652 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 633808739680501107, guid: 2dcaf49f697cd14468d355375f533e7c, type: 3}
+  m_PrefabInstance: {fileID: 4675585088395471991}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8618943390603949931 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3999091486528035612, guid: 2dcaf49f697cd14468d355375f533e7c, type: 3}
+  m_PrefabInstance: {fileID: 4675585088395471991}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fce695b90994245428fe2fc14f29eacd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HealthBar

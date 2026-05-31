@@ -6,28 +6,28 @@ public class TickSquashStretch2D : MonoBehaviour
     [Header("Target")]
     [SerializeField] private Transform visual;
 
-    [Header("Small Pulse")]
-    [SerializeField] private Vector2 smallStretchScale = new Vector2(0.96f, 1.04f);
-    [SerializeField] private Vector2 smallReboundScale = new Vector2(1.02f, 0.98f);
-    [SerializeField] private float smallStretchTime = 0.03f;
-    [SerializeField] private float smallReboundTime = 0.03f;
-    [SerializeField] private float smallRecoverTime = 0.05f;
+    [Header("Loop Pulse")]
+    [SerializeField] private Vector2 loopScale = new Vector2(0.975f, 1.025f);
+    [SerializeField] private float loopFrequency = 7f;
+    [SerializeField] private float enterSpeed = 8f;
+    [SerializeField] private float exitSpeed = 10f;
+    [SerializeField] private float loopLerpSpeed = 12f;
 
     [Header("Big Pulse")]
-    [SerializeField] private Vector2 bigStretchScale = new Vector2(0.85f, 1.2f);
-    [SerializeField] private Vector2 bigReboundScale = new Vector2(1.08f, 0.94f);
-    [SerializeField] private float bigStretchTime = 0.05f;
-    [SerializeField] private float bigReboundTime = 0.04f;
-    [SerializeField] private float bigRecoverTime = 0.08f;
-
-    [Header("Optional Position Wiggle")]
-    [SerializeField] private bool wigglePosition = false;
-    [SerializeField] private Vector2 smallPositionOffset = new Vector2(0f, 0.01f);
-    [SerializeField] private Vector2 bigPositionOffset = new Vector2(0f, 0.03f);
+    [SerializeField] private Vector2 bigStretchScale = new Vector2(0.9f, 1.1f);
+    [SerializeField] private Vector2 bigReboundScale = new Vector2(1.035f, 0.965f);
+    [SerializeField] private float bigStretchTime = 0.07f;
+    [SerializeField] private float bigReboundTime = 0.06f;
+    [SerializeField] private float bigRecoverTime = 0.1f;
 
     private Vector3 baseScale;
-    private Vector3 basePosition;
-    private Coroutine pulseRoutine;
+
+    private bool loopActive;
+    private float loopWeight;
+    private float loopTime;
+
+    private bool bigPulseActive;
+    private float bigPulseTimer;
 
     private void Awake()
     {
@@ -35,103 +35,102 @@ public class TickSquashStretch2D : MonoBehaviour
             visual = transform;
 
         baseScale = visual.localScale;
-        basePosition = visual.localPosition;
     }
 
     private void OnEnable()
     {
         baseScale = visual.localScale;
-        basePosition = visual.localPosition;
+        visual.localScale = baseScale;
     }
 
-    public void PlaySmallPulse()
+    private void Update()
     {
-        PlayPulse(
-            smallStretchScale,
-            smallReboundScale,
-            smallStretchTime,
-            smallReboundTime,
-            smallRecoverTime,
-            smallPositionOffset
-        );
+        UpdateLoopWeight();
+
+        if (bigPulseActive)
+        {
+            UpdateBigPulse();
+            return;
+        }
+
+        UpdateLoopVisual();
+    }
+
+    public void StartLoopingSmallPulse()
+    {
+        loopActive = true;
+    }
+
+    public void StopLoopingAndRecover()
+    {
+        loopActive = false;
     }
 
     public void PlayBigPulse()
     {
-        PlayPulse(
-            bigStretchScale,
-            bigReboundScale,
-            bigStretchTime,
-            bigReboundTime,
-            bigRecoverTime,
-            bigPositionOffset
+        bigPulseActive = true;
+        bigPulseTimer = 0f;
+    }
+
+    private void UpdateLoopWeight()
+    {
+        float target = loopActive ? 1f : 0f;
+        float speed = loopActive ? enterSpeed : exitSpeed;
+
+        loopWeight = Mathf.Lerp(loopWeight, target, Time.deltaTime * speed);
+
+        if (loopWeight > 0.001f)
+            loopTime += Time.deltaTime * loopFrequency;
+    }
+
+    private void UpdateLoopVisual()
+    {
+        float sin = Mathf.Sin(loopTime);
+        float pulse = (sin * 0.5f + 0.5f) * loopWeight;
+
+        Vector3 targetScale = new Vector3(
+            baseScale.x * Mathf.Lerp(1f, loopScale.x, pulse),
+            baseScale.y * Mathf.Lerp(1f, loopScale.y, pulse),
+            baseScale.z
         );
+
+        visual.localScale = Vector3.Lerp(visual.localScale, targetScale, Time.deltaTime * loopLerpSpeed);
     }
 
-    private void PlayPulse(
-        Vector2 stretchScale,
-        Vector2 reboundScale,
-        float stretchTime,
-        float reboundTime,
-        float recoverTime,
-        Vector2 offset
-    )
+    private void UpdateBigPulse()
     {
-        if (!gameObject.activeInHierarchy)
-            return;
+        bigPulseTimer += Time.deltaTime;
 
-        if (pulseRoutine != null)
-            StopCoroutine(pulseRoutine);
+        float stretchEnd = bigStretchTime;
+        float reboundEnd = stretchEnd + bigReboundTime;
+        float recoverEnd = reboundEnd + bigRecoverTime;
 
-        pulseRoutine = StartCoroutine(PulseRoutine(
-            stretchScale,
-            reboundScale,
-            stretchTime,
-            reboundTime,
-            recoverTime,
-            offset
-        ));
-    }
+        Vector3 stretchTarget = Multiply(baseScale, bigStretchScale);
+        Vector3 reboundTarget = Multiply(baseScale, bigReboundScale);
 
-    private IEnumerator PulseRoutine(
-        Vector2 stretchScale,
-        Vector2 reboundScale,
-        float stretchTime,
-        float reboundTime,
-        float recoverTime,
-        Vector2 offset
-    )
-    {
-        Vector3 stretchTarget = Multiply(baseScale, stretchScale);
-        Vector3 reboundTarget = Multiply(baseScale, reboundScale);
-        Vector3 offsetTarget = wigglePosition ? basePosition + (Vector3)offset : basePosition;
-
-        yield return AnimateTo(stretchTarget, offsetTarget, stretchTime);
-        yield return AnimateTo(reboundTarget, basePosition, reboundTime);
-        yield return AnimateTo(baseScale, basePosition, recoverTime);
-
-        pulseRoutine = null;
-    }
-
-    private IEnumerator AnimateTo(Vector3 targetScale, Vector3 targetPosition, float duration)
-    {
-        Vector3 startScale = visual.localScale;
-        Vector3 startPosition = visual.localPosition;
-        float elapsed = 0f;
-
-        while (elapsed < duration)
+        if (bigPulseTimer <= stretchEnd)
         {
-            elapsed += Time.deltaTime;
-            float t = duration > 0f ? Mathf.Clamp01(elapsed / duration) : 1f;
-
-            visual.localScale = Vector3.Lerp(startScale, targetScale, t);
-            visual.localPosition = Vector3.Lerp(startPosition, targetPosition, t);
-
-            yield return null;
+            float t = Mathf.Clamp01(bigPulseTimer / bigStretchTime);
+            visual.localScale = Vector3.Lerp(baseScale, stretchTarget, t);
+            return;
         }
 
-        visual.localScale = targetScale;
-        visual.localPosition = targetPosition;
+        if (bigPulseTimer <= reboundEnd)
+        {
+            float t = Mathf.Clamp01((bigPulseTimer - stretchEnd) / bigReboundTime);
+            visual.localScale = Vector3.Lerp(stretchTarget, reboundTarget, t);
+            return;
+        }
+
+        if (bigPulseTimer <= recoverEnd)
+        {
+            float t = Mathf.Clamp01((bigPulseTimer - reboundEnd) / bigRecoverTime);
+            visual.localScale = Vector3.Lerp(reboundTarget, baseScale, t);
+            return;
+        }
+
+        bigPulseActive = false;
+        visual.localScale = baseScale;
     }
 
     private Vector3 Multiply(Vector3 baseValue, Vector2 factor)
@@ -142,4 +141,5 @@ public class TickSquashStretch2D : MonoBehaviour
             baseValue.z
         );
     }
+
 }

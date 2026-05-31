@@ -27,6 +27,7 @@ public class PlayerController : MonoBehaviour
 
     private Vector2 lastMoveDirection = Vector2.down;
     private float nextAttackTime = 0f;
+    private bool inputEnabled = true;
 
     private CharacterController controller;
 
@@ -39,13 +40,34 @@ public class PlayerController : MonoBehaviour
 
         if (spriteRenderer == null)
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+
+        if (MainBase.Instance != null && MainBase.Instance.CurrentState == State.StartMenu)
+        {
+            inputEnabled = false;
+        }
     }
 
     void Update()
     {
+        if (!inputEnabled)
+            return;
+
+        if (MainBase.Instance != null && MainBase.Instance.CurrentState == State.GameOver)
+            return;
+
         HandleMove();
         HandleZoom();
         HandleAttack();
+    }
+
+    public void SetInputEnabled(bool value)
+    {
+        inputEnabled = value;
+
+        if (!inputEnabled && animator != null)
+        {
+            animator.SetBool("IsRunning", false);
+        }
     }
 
     void HandleMove()
@@ -70,17 +92,12 @@ public class PlayerController : MonoBehaviour
             lastMoveDirection = move;
         }
 
-        // Flip sprite lijevo/desno
         if (spriteRenderer != null)
         {
             if (move.x < 0)
-            {
                 spriteRenderer.flipX = true;
-            }
             else if (move.x > 0)
-            {
                 spriteRenderer.flipX = false;
-            }
         }
 
         if (animator != null)
@@ -93,7 +110,8 @@ public class PlayerController : MonoBehaviour
 
     void HandleZoom()
     {
-        if (playerCamera == null) return;
+        if (playerCamera == null)
+            return;
 
         float scroll = Mouse.current.scroll.ReadValue().y;
 
@@ -112,7 +130,6 @@ public class PlayerController : MonoBehaviour
             Keyboard.current.spaceKey.wasPressedThisFrame;
 
         if (!attackPressed) return;
-
         if (Time.time < nextAttackTime) return;
 
         nextAttackTime = Time.time + attackCooldown;

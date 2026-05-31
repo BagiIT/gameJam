@@ -48,7 +48,7 @@ public class Miner : MonoBehaviour,IHoverSelectable
             tickCounter++;
 
             if (completePulse != null)
-                completePulse.PlaySmallPulse();
+                completePulse.StartLoopingSmallPulse();
 
             return;
         }

@@ -9,12 +9,15 @@ public class Factory : MonoBehaviour
     [SerializeField] private int progressTicks = 0;
     [SerializeField] private bool isProcessing = false;
     
+    [SerializeField] private HealthBar healthBar;
+    
     [Header("Visuals")]
     [SerializeField] private TickSquashStretch2D completePulse;
 
     private void OnEnable()
     {
         GameManager.OnTick += Tick;
+        healthBar.gameObject.SetActive(false);
     }
 
     private void OnDisable()
@@ -70,15 +73,18 @@ public class Factory : MonoBehaviour
 
             isProcessing = true;
             progressTicks = 0;
+            healthBar.gameObject.SetActive(true);
+            healthBar.SetSize(GetProgressNormalized());
         }
-
+        
         progressTicks++;
 
         if (progressTicks < recipe.processingTimeinTicks)
         {
             if (completePulse != null)
-                completePulse.PlaySmallPulse();
-
+                completePulse.StartLoopingSmallPulse();
+            //add bar fill
+            healthBar.SetSize(GetProgressNormalized());
             return;
         }
 
@@ -86,15 +92,33 @@ public class Factory : MonoBehaviour
 
         if (completePulse != null)
             completePulse.PlayBigPulse();
-/*
-        if (EffectsManager.Instance != null)
+        
+        if (EffectService.Instance != null)
         {
-            Vector3 position = effectPoint != null ? effectPoint.position : transform.position;
-            EffectsManager.Instance.PlayProductionComplete(position);
-        }*/
+            Vector3 position = transform.position;
+            EffectService.Instance.RequestBurst("miner_complete", position, Quaternion.identity);
+        }
 
         queuedAmount--;
         isProcessing = false;
         progressTicks = 0;
+        //reset bar to fill 0
+        healthBar.SetSize(GetProgressNormalized());
+        healthBar.SetSize(0f);
+        if (queuedAmount <= 0)
+        {
+            healthBar.gameObject.SetActive(false);
+        }
+    }
+    
+    public float GetProgressNormalized()
+    {
+        if (recipe == null)
+            return 0f;
+
+        if (recipe.processingTimeinTicks <= 0)
+            return 0f;
+
+        return Mathf.Clamp01(progressTicks / (float)recipe.processingTimeinTicks);
     }
 }
