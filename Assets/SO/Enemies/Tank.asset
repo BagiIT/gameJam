@@ -24,7 +24,7 @@ MonoBehaviour:
   TargetPriority: 0
   WaypointReachDistance: 0.2
   DifficultyValue: 1
-  UnlockAtWave: 1
+  UnlockAtWave: 5
   UnlockAtDifficulty: 0
   SpawnWeight: 10
   MaxPerWave: 1

@@ -2,6 +2,8 @@
 
 public class TestTurrer : TurretBase
 {
+    [SerializeField] private ParticleSystem muzzleFlashCore;
+    [SerializeField] private ParticleSystem muzzleFlashSparks;
     protected override void Attack()
     {
         if (currentTarget == null)
@@ -15,6 +17,11 @@ public class TestTurrer : TurretBase
             return;
 
         enemy.TakeDamage(damage, this);
+        if (muzzleFlashCore != null)
+            muzzleFlashCore.Play();
+
+        if (muzzleFlashSparks != null)
+            muzzleFlashSparks.Play();
         ResetFireCooldown();
     }
 }
